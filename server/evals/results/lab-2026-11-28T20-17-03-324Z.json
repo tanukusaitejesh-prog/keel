@@ -1,0 +1,227 @@
+{
+  "model": "groq:openai/gpt-oss-20b",
+  "trials": 3,
+  "startedAt": "2026-11-28T20:17:03.324Z",
+  "train": [
+    "top10-share",
+    "best-mom-2026",
+    "discount-cost-2025",
+    "longest-gap"
+  ],
+  "heldOut": [
+    "q1-cohort-90d",
+    "median-order-2025",
+    "country-rev-per-customer",
+    "returned-electronics"
+  ],
+  "regression": [
+    "revenue-2025",
+    "growth-q1"
+  ],
+  "lessons": [
+    {
+      "case": "longest-gap",
+      "blame": {
+        "seq": 6,
+        "drop": 0.5,
+        "turns": [
+          {
+            "seq": 0,
+            "samples": 2,
+            "passes": 1
+          },
+          {
+            "seq": 2,
+            "samples": 2,
+            "passes": 1
+          },
+          {
+            "seq": 4,
+            "samples": 2,
+            "passes": 1
+          },
+          {
+            "seq": 6,
+            "samples": 2,
+            "passes": 1
+          }
+        ],
+        "passingRun": "400299eb-cc3f-43a2-b440-62268b174830"
+      },
+      "lesson": "Always align query filters and selected output exactly with the problem statement, and verify that the final result returns the requested entity rather than a derived metric.",
+      "decision": {
+        "promoted": false,
+        "reason": "no significant gain: 2/3 without, 3/3 with (p=0.500)",
+        "target": {
+          "without": {
+            "passes": 2,
+            "trials": 3,
+            "tokens": 7645,
+            "byCase": {
+              "longest-gap": {
+                "passes": 2,
+                "trials": 3
+              }
+            }
+          },
+          "with": {
+            "passes": 3,
+            "trials": 3,
+            "tokens": 8647,
+            "byCase": {
+              "longest-gap": {
+                "passes": 3,
+                "trials": 3
+              }
+            }
+          },
+          "p": 0.4999999999999997
+        },
+        "regression": {
+          "without": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          },
+          "with": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          }
+        }
+      }
+    }
+  ],
+  "trainRuns": [
+    {
+      "case": "top10-share",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2253
+    },
+    {
+      "case": "top10-share",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2441
+    },
+    {
+      "case": "top10-share",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 3601
+    },
+    {
+      "case": "best-mom-2026",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2204
+    },
+    {
+      "case": "best-mom-2026",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2209
+    },
+    {
+      "case": "best-mom-2026",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2477
+    },
+    {
+      "case": "discount-cost-2025",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 1967
+    },
+    {
+      "case": "discount-cost-2025",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 1943
+    },
+    {
+      "case": "discount-cost-2025",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 1924
+    },
+    {
+      "case": "longest-gap",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 3188
+    },
+    {
+      "case": "longest-gap",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2059
+    },
+    {
+      "case": "longest-gap",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 2010
+    }
+  ],
+  "promoted": [],
+  "heldOutResult": {
+    "without": {
+      "passes": 11,
+      "trials": 12,
+      "tokens": 30763,
+      "byCase": {
+        "q1-cohort-90d": {
+          "passes": 3,
+          "trials": 3
+        },
+        "median-order-2025": {
+          "passes": 3,
+          "trials": 3
+        },
+        "country-rev-per-customer": {
+          "passes": 2,
+          "trials": 3
+        },
+        "returned-electronics": {
+          "passes": 3,
+          "trials": 3
+        }
+      }
+    },
+    "with": null,
+    "p": null
+  },
+  "complete": true,
+  "usage": [
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "runs": 38,
+      "tokens": 94823,
+      "waits": 636
+    },
+    {
+      "model": "groq:openai/gpt-oss-120b",
+      "runs": 1,
+      "tokens": 3384,
+      "waits": 0
+    }
+  ],
+  "finishedAt": "2026-11-28T20:30:11.786Z"
+}

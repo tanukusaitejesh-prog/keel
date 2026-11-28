@@ -55,6 +55,8 @@ A worker claims a run (`FOR UPDATE SKIP LOCKED`, with a lease renewed by a heart
 | **Shared rate limits** | A token bucket per `provider:model` in Postgres, shared by all workers. If it is empty, the run is parked (`not_before`) rather than blocking a worker. A provider 429 drains the bucket and parks the run until `retry-after`. |
 | **Retries and budgets** | Deadlocks, dropped connections, provider 5xx, malformed tool calls and empty completions are retried with exponential backoff (max 5); everything else fails the run with the message. Per-run turn and token budgets. |
 | **Time travel** | `fork(run, atTurn, { model })` copies the log up to a model turn into a new run and continues from there, so you can replay a bad decision on another model or prompt without re-running earlier side effects. |
+| **Counterfactual replay** | A fork can run in `counterfactual` mode: write tools execute and are rolled back to a savepoint, external calls are simulated, no approval is requested, and sub-agents inherit the mode. |
+| **Gated learning** | A lesson from a failed run reaches new runs only after fresh replays show a gain and no regression (see [Keel Lab](#keel-lab-learning-that-has-to-survive-replay)). |
 | **Model-agnostic** | A provider-neutral message format with adapters for OpenAI-compatible APIs (Groq, OpenAI, vLLM...) and Claude, whose own content blocks are replayed unchanged. All evals ran on Groq; the Claude adapter is type-checked but has not yet been run against the live API. |
 
 ## Example agents
@@ -89,7 +91,7 @@ The evals were worth more for the bugs they surfaced than for the scores:
 
 ### Durability
 
-- **Test suite (24 tests, Vitest, real Postgres):** single-agent and multi-agent flows, approvals, all four tool effects, budgets, rate limiting, 429 handling, retries, cancellation, forking, fencing. The **crash sweep** runs a multi-agent workflow once to count its fault points (over 40), then crashes the worker at each one in turn and requires the final runs, logs and side effects to be identical to the clean run every time.
+- **Test suite (38 tests, Vitest, real Postgres):** single-agent and multi-agent flows, approvals, all four tool effects, budgets, rate limiting, 429 handling, retries, cancellation, forking, fencing. The **crash sweep** runs a multi-agent workflow once to count its fault points (over 40), then crashes the worker at each one in turn and requires the final runs, logs and side effects to be identical to the clean run every time.
 - **A lost wake-up race, caught by CI.** The first GitHub Actions run failed: a parent agent slept forever although all its sub-agents had finished. A child's "finished" transaction had tried to wake the parent while the parent was still running (a no-op), and the parent, at the same moment, read the child's not-yet-committed status and went to sleep. It never reproduced on the development machine, so a deterministic test now freezes both transactions at exactly that point; it fails without the fix (the child locks the parent's row before changing its own status) and passes with it.
 - **Chaos test with real processes** (`npm run chaos -w server`): worker processes are SIGKILLed every 500 ms while they run 100 top-level runs (half of them fanning out to 3 sub-agents). Two recorded runs:
 
@@ -106,6 +108,45 @@ The evals were worth more for the bugs they surfaced than for the scores:
 
 Known limitation: the random-crash test uses a 150 ms lease, and once timed out (without any invariant failing) while the machine was also running an eval; it has passed on every run since.
 
+## Keel Lab: learning that has to survive replay
+
+Agents that write their own "lessons learned" can easily keep ones that were luck or that break
+other tasks. Keel can fork a run at any turn, so it can test a lesson instead of trusting it:
+
+1. **Blame.** Re-sample the failed run from each of its model turns. The decision whose replacement
+   raises the pass rate most is the one to learn from. With few samples this is an estimate.
+2. **Critique.** A critic agent sees the task, the trace, the blamed step and, if a replay
+   succeeded, the corrected trace. It never sees the right answer. It submits one general lesson.
+3. **Gate.** Fresh runs with and without the lesson. It is promoted only if the target cases
+   improve (one-sided Fisher exact, p <= 0.1) and the regression cases pass at least as often.
+4. **Use.** New runs get the promoted lessons as a snapshot, so later changes can't alter their
+   replay. `GET /api/lessons` shows the evidence and `POST /api/lessons/:id/revoke` withdraws one.
+
+**Replays can't touch the world.** The tests run a counterfactual agent that writes, calls a remote
+service and needs approval, and crash the worker at each fault point in turn; no effect survives.
+Removing any of the four safeguards (write rollback, simulated external calls, skipped approvals,
+inherited mode) makes tests fail. Two limits: a write tool must write through `tx`, and a `read`
+tool that secretly has side effects would have them.
+
+### First live experiment: no lesson was promoted
+
+The splits and the primary result were committed in [`server/evals/lab.ts`](server/evals/lab.ts)
+before the run. Analyst agent on gpt-oss-20b, critic on gpt-oss-120b, 4 hard training cases, 4
+held-out hard cases, 3 runs each (2026-11-28, 39 runs, about 98,000 tokens):
+
+| Stage | Result |
+|---|---|
+| Training cases, no lessons | 10 of 12 passed; both failures were on one case |
+| Blame | Step 6 (the final answer), on 2 samples per turn: every turn scored 1 of 2, so the estimate is weak |
+| Candidate lesson | Target case 2 of 3 without it, 3 of 3 with it (p = 0.50): **rejected** |
+| Held-out cases, no lessons | 11 of 12 passed |
+| Held-out cases, with lessons | Not run, because no lesson was promoted |
+
+So this shows the loop running end to end on real models and the gate refusing a lesson that looked
+good by chance. It does **not** show that the loop improves an agent: the model was already near the
+ceiling on these cases, and with 3 runs per arm only 0 of 3 against 3 of 3 can pass the gate. A
+useful test needs a task the model fails more often and more runs per arm.
+
 ## Running it
 
 Requires Node.js 22+ and PostgreSQL 14+ (`docker compose up -d` starts one).
@@ -119,4 +160,4 @@ npm run worker                # start as many as you like
 npm run web                   # http://localhost:5174
 ```
 
-`npm test` runs the test suite against `TEST_DATABASE_URL`.
+`npm test` runs the test suite against `TEST_DATABASE_URL`. `npm run lab -w server` repeats the learning experiment.
