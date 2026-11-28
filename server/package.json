@@ -8,6 +8,7 @@
     "worker": "tsx src/worker.ts",
     "chaos": "tsx scripts/chaos.ts",
     "eval": "tsx evals/run.ts",
+    "lab": "tsx evals/lab.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
