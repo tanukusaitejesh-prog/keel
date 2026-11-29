@@ -54,7 +54,13 @@ export interface RunRow {
   max_tokens: number;
   input_tokens: number;
   output_tokens: number;
+  /** 'counterfactual' runs never leave side effects behind (see handleCall). */
+  mode: RunMode;
+  /** Lessons added to the system prompt, fixed when the run starts so replay stays deterministic. */
+  guidance: string | null;
 }
+
+export type RunMode = "live" | "counterfactual";
 
 export interface RuntimeOptions {
   db: Db;
@@ -73,7 +79,7 @@ export const TERMINAL = ["succeeded", "failed", "cancelled"] as const;
 export const MAX_TRANSIENT_ERRORS = 5;
 const DEFAULTS = { maxTurns: 20, maxTokens: 100_000, maxOutputTokens: 4096, maxOutputChars: 6000, maxDepth: 3 };
 
-const RUN_COLUMNS = `id, agent, input, model, depth, parent_id, lease_token, max_turns, max_tokens, input_tokens, output_tokens`;
+const RUN_COLUMNS = `id, agent, input, model, depth, parent_id, lease_token, max_turns, max_tokens, input_tokens, output_tokens, mode, guidance`;
 
 // ---------------------------------------------------------------------------
 // Claiming
@@ -225,7 +231,9 @@ export async function executeRun(run: RunRow, owner: string, opts: RuntimeOption
       }
       const provider = opts.providers(run.model);
       const req = {
-        system: agent.system,
+        system: run.guidance ? `${agent.system}
+
+${run.guidance}` : agent.system,
         messages: st.messages,
         tools: specsFor(agent),
         maxOutputTokens: agent.maxOutputTokens ?? DEFAULTS.maxOutputTokens,
@@ -337,8 +345,12 @@ async function handleCall(
 
   if (tool.effect === "agent") return handleAgentCall(call, st, run, agent, lease, opts, fault, record);
 
+  // Counterfactual replay must not change the world: no approvals are requested, external calls
+  // are not made, and write tools run for real but are rolled back to their savepoint.
+  const counterfactual = run.mode === "counterfactual";
+
   // Human approval gate.
-  const needs = typeof tool.needsApproval === "function" ? tool.needsApproval(input) : !!tool.needsApproval;
+  const needs = !counterfactual && ( typeof tool.needsApproval === "function" ? tool.needsApproval(input) : !!tool.needsApproval);
   if (needs) {
     const { rows } = await db.query<{ status: string; note: string | null }>(`SELECT status, note FROM approvals WHERE run_id = $1 AND call_id = $2`, [run.id, call.id]);
     const decision = rows[0];
@@ -373,7 +385,7 @@ async function handleCall(
       try {
         await fault("tool:before-run");
         content = format(await tool.run!({ ...ctx, tx }, input), limit);
-        await tx.query("RELEASE SAVEPOINT tool_call");
+        await tx.query(counterfactual ? "ROLLBACK TO SAVEPOINT tool_call" : "RELEASE SAVEPOINT tool_call");
       } catch (err) {
         if (!isToolFailure(err)) throw err;
         await tx.query("ROLLBACK TO SAVEPOINT tool_call");
@@ -381,6 +393,16 @@ async function handleCall(
         isError = true;
       }
       await record(tx, content, isError, Math.round(performance.now() - t0));
+      await fault("tool:before-commit");
+    });
+    await fault("tool:after-commit");
+    return "done";
+  }
+
+  if (tool.effect === "external" && counterfactual) {
+    await withTx(db, async (tx) => {
+      await fence(tx, lease);
+      await record(tx, JSON.stringify({ simulated: true, tool: tool.name }), false);
       await fault("tool:before-commit");
     });
     await fault("tool:after-commit");
@@ -450,10 +472,10 @@ async function handleAgentCall(
       const tasks = t.toTasks ? t.toTasks(parsed.data) : [JSON.stringify(parsed.data)];
       for (const [i, task] of tasks.entries()) {
         await tx.query(
-          `INSERT INTO runs (agent, input, model, parent_id, parent_call_id, parent_task_index, depth, max_turns, max_tokens)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          `INSERT INTO runs (agent, input, model, parent_id, parent_call_id, parent_task_index, depth, max_turns, max_tokens, mode)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
            ON CONFLICT (parent_id, parent_call_id, parent_task_index) WHERE parent_id IS NOT NULL DO NOTHING`,
-          [child.name, task, child.model, run.id, c.id, i, run.depth + 1, child.maxTurns ?? DEFAULTS.maxTurns, child.maxTokens ?? DEFAULTS.maxTokens],
+          [child.name, task, child.model, run.id, c.id, i, run.depth + 1, child.maxTurns ?? DEFAULTS.maxTurns, child.maxTokens ?? DEFAULTS.maxTokens, run.mode],
         );
       }
     }
@@ -555,11 +577,11 @@ async function requeue(db: Db, lease: Lease, message: string): Promise<boolean> 
 // Commands
 // ---------------------------------------------------------------------------
 
-export async function startRun(db: Db, agents: AgentRegistry, args: { agent: string; input: string; model?: string }): Promise<string> {
+export async function startRun(db: Db, agents: AgentRegistry, args: { agent: string; input: string; model?: string; mode?: RunMode; guidance?: string }): Promise<string> {
   const a = agents.get(args.agent);
   const { rows } = await db.query<{ id: string }>(
-    `INSERT INTO runs (agent, input, model, max_turns, max_tokens) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [a.name, args.input, args.model ?? a.model, a.maxTurns ?? DEFAULTS.maxTurns, a.maxTokens ?? DEFAULTS.maxTokens],
+    `INSERT INTO runs (agent, input, model, max_turns, max_tokens, mode, guidance) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    [a.name, args.input, args.model ?? a.model, a.maxTurns ?? DEFAULTS.maxTurns, a.maxTokens ?? DEFAULTS.maxTokens, args.mode ?? "live", args.guidance ?? null],
   );
   return rows[0]!.id;
 }
@@ -603,16 +625,16 @@ export async function cancelRun(db: Db, runId: string): Promise<number> {
  * including) model turn `atSeq`, optionally on a different model. Recorded
  * tool results are reused, so no side effect before that point runs again.
  */
-export async function forkRun(db: Db, runId: string, atSeq: number, opts: { model?: string } = {}): Promise<string> {
+export async function forkRun(db: Db, runId: string, atSeq: number, opts: { model?: string; mode?: RunMode; guidance?: string } = {}): Promise<string> {
   return withTx(db, async (tx) => {
     const src = (await tx.query(`SELECT * FROM runs WHERE id = $1`, [runId])).rows[0];
     if (!src) throw new ConflictError("run not found");
     const at = (await tx.query(`SELECT kind FROM steps WHERE run_id = $1 AND seq = $2`, [runId, atSeq])).rows[0];
     if (at?.kind !== "model") throw new ConflictError("can only fork at a model turn");
     const { rows } = await tx.query<{ id: string }>(
-      `INSERT INTO runs (agent, input, model, max_turns, max_tokens, forked_from, forked_at_seq)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-      [src.agent, src.input, opts.model ?? src.model, src.max_turns, src.max_tokens, runId, atSeq],
+      `INSERT INTO runs (agent, input, model, max_turns, max_tokens, forked_from, forked_at_seq, mode, guidance)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id`,
+      [src.agent, src.input, opts.model ?? src.model, src.max_turns, src.max_tokens, runId, atSeq, opts.mode ?? src.mode, opts.guidance ?? src.guidance],
     );
     const id = rows[0]!.id;
     await tx.query(

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createPool, migrate, type Db } from "./db.js";
 import { registry } from "./agents/index.js";
 import type { AgentRegistry } from "./core/define.js";
+import { promotedGuidance } from "./core/lab.js";
 import { cancelRun, ConflictError, decide, forkRun, startRun } from "./core/runtime.js";
 
 const uuid = z.string().uuid();
@@ -48,7 +49,7 @@ export async function buildApi(db: Db, agents: AgentRegistry, opts: { databaseUr
       `SELECT r.id, r.agent, left(r.input, 140) AS input, r.model, r.status, r.input_tokens, r.output_tokens, r.created_at, r.finished_at,
               r.forked_from, (SELECT count(*)::int FROM runs c WHERE c.parent_id = r.id) AS children,
               (SELECT count(*)::int FROM approvals a WHERE a.run_id = r.id AND a.status = 'pending') AS pending_approvals
-         FROM runs r WHERE r.parent_id IS NULL ORDER BY r.created_at DESC LIMIT 100`,
+         FROM runs r WHERE r.parent_id IS NULL AND r.mode = 'live' ORDER BY r.created_at DESC LIMIT 100`,
     );
     return rows;
   });
@@ -72,7 +73,9 @@ export async function buildApi(db: Db, agents: AgentRegistry, opts: { databaseUr
     const body = createBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: body.error.issues });
     if (!agents.has(body.data.agent)) return reply.code(404).send({ error: "unknown agent" });
-    return reply.code(201).send({ id: await startRun(db, agents, body.data) });
+    // Promoted lessons are snapshotted into the run, so a later change can't alter its replay.
+    const guidance = await promotedGuidance(db, body.data.agent);
+    return reply.code(201).send({ id: await startRun(db, agents, { ...body.data, guidance }) });
   });
 
   const decisionBody = z.object({ decision: z.enum(["approved", "rejected"]), note: z.string().max(1000).optional() });
@@ -94,17 +97,26 @@ export async function buildApi(db: Db, agents: AgentRegistry, opts: { databaseUr
     return { cancelled: await cancelRun(db, req.params.id) };
   });
 
-  const forkBody = z.object({ atSeq: z.number().int().min(0), model: z.string().max(200).optional() });
+  const forkBody = z.object({ atSeq: z.number().int().min(0), model: z.string().max(200).optional(), mode: z.enum(["live", "counterfactual"]).optional() });
   app.post<{ Params: { id: string } }>("/api/runs/:id/fork", async (req, reply) => {
     if (!uuid.safeParse(req.params.id).success) return reply.code(400).send({ error: "invalid id" });
     const body = forkBody.safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: body.error.issues });
     try {
-      return reply.code(201).send({ id: await forkRun(db, req.params.id, body.data.atSeq, { model: body.data.model }) });
+      return reply.code(201).send({ id: await forkRun(db, req.params.id, body.data.atSeq, { model: body.data.model, mode: body.data.mode }) });
     } catch (err) {
       if (err instanceof ConflictError) return reply.code(409).send({ error: err.message });
       throw err;
     }
+  });
+
+  // Lessons and the replay evidence they were promoted or rejected on.
+  app.get("/api/lessons", async () => (await db.query(`SELECT * FROM lessons ORDER BY created_at DESC LIMIT 100`)).rows);
+
+  app.post<{ Params: { id: string } }>("/api/lessons/:id/revoke", async (req, reply) => {
+    if (!uuid.safeParse(req.params.id).success) return reply.code(400).send({ error: "invalid id" });
+    const r = await db.query(`UPDATE lessons SET status = 'rejected', decided_at = now(), evidence = evidence || '{"revoked": true}' WHERE id = $1 AND status = 'promoted'`, [req.params.id]);
+    return r.rowCount === 1 ? { ok: true } : reply.code(409).send({ error: "not a promoted lesson" });
   });
 
   app.get("/api/stats", async () => {

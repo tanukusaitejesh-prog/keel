@@ -61,4 +61,26 @@ describe("HTTP API", () => {
     expect(fork.statusCode).toBe(201);
     expect((await post(`/api/runs/${fork.json().id}/cancel`, {})).json()).toEqual({ cancelled: 1 });
   });
+
+  it("gives promoted lessons to new runs until they are revoked, and hides replays from the list", async () => {
+    await db.query(`DELETE FROM lessons`);
+    const insert = (lesson: string, status: string) => db.query(`INSERT INTO lessons (agent, lesson, status, decided_at) VALUES ('ledger', $1, $2, now()) RETURNING id`, [lesson, status]);
+    const id = (await insert("Read before writing.", "promoted")).rows[0].id;
+    await insert("Unproven.", "candidate");
+    const guidance = async () => {
+      const r = (await post("/api/runs", { agent: "ledger", input: "go" })).json();
+      return (await app.inject({ method: "GET", url: `/api/runs/${r.id}` })).json().run.guidance as string | null;
+    };
+    const g = await guidance();
+    expect(g).toContain("Read before writing.");
+    expect(g).not.toContain("Unproven.");
+    expect((await post(`/api/lessons/${id}/revoke`, {})).statusCode).toBe(200);
+    expect((await post(`/api/lessons/${id}/revoke`, {})).statusCode).toBe(409);
+    expect(await guidance()).toBeNull();
+    expect((await app.inject({ method: "GET", url: "/api/lessons" })).json()).toHaveLength(2);
+
+    await db.query(`UPDATE runs SET mode = 'counterfactual' WHERE guidance IS NULL`);
+    expect((await app.inject({ method: "GET", url: "/api/runs" })).json()).toHaveLength(1);
+    await db.query(`DELETE FROM lessons`);
+  });
 });

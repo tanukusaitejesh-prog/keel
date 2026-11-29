@@ -23,8 +23,8 @@ import { startWorker } from "../src/core/worker.js";
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 
-type Expect = { kind: "number"; value: number; tol: number } | { kind: "text"; value: string };
-interface Case {
+export type Expect = { kind: "number"; value: number; tol: number } | { kind: "text"; value: string };
+export interface Case {
   id: string;
   tier?: "basic" | "hard";
   question: string;
@@ -41,7 +41,7 @@ const top = (sql: string) => async (db: Db): Promise<Expect> => {
 const REV = `sum(i.quantity * i.unit_price)`;
 const COMPLETED = `shop.orders o JOIN shop.order_items i ON i.order_id = o.id WHERE o.status = 'completed'`;
 
-const ANALYST: Case[] = [
+export const ANALYST: Case[] = [
   { id: "customers", question: "How many customers do we have?", expect: num(`SELECT count(*) v FROM shop.customers`) },
   { id: "orders-mar26", question: "How many orders were placed in March 2026, of any status?", expect: num(`SELECT count(*) v FROM shop.orders WHERE order_date >= '2026-03-01' AND order_date < '2026-04-01'`) },
   { id: "revenue-2025", question: "What was our total revenue in 2025? Round to 2 decimals.", expect: num(`SELECT round(${REV}, 2) v FROM ${COMPLETED} AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'`, 0.011) },
@@ -60,7 +60,7 @@ const ANALYST: Case[] = [
 ];
 
 const C25 = `o.status = 'completed' AND o.order_date >= '2025-01-01' AND o.order_date < '2026-01-01'`;
-const HARD: Case[] = [
+export const HARD: Case[] = [
   { id: "top10-share", tier: "hard", question: "What share of 2025 revenue came from the top 10% of customers by their 2025 revenue (round the number of customers up to a whole number)? Give a percentage with one decimal place.",
     expect: num(`WITH c AS (SELECT o.customer_id, sum(i.quantity * i.unit_price) rev FROM shop.orders o JOIN shop.order_items i ON i.order_id = o.id WHERE ${C25} GROUP BY 1),
                  r AS (SELECT rev, row_number() OVER (ORDER BY rev DESC) rn, count(*) OVER () n FROM c)
