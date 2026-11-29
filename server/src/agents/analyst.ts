@@ -60,9 +60,9 @@ const describeSchema = defineTool({
  * with SELECT-only grants on one schema, and the extended query protocol,
  * which rejects multi-statement strings such as "COMMIT; DROP ...".
  */
-const runSql = defineTool({
+export const sqlTool = (schema: string) => defineTool({
   name: "run_sql",
-  description: `Run one read-only PostgreSQL SELECT against the shop schema. Returns at most ${MAX_ROWS} rows. On an error you get the database message; fix the query and retry.`,
+  description: `Run one read-only PostgreSQL SELECT against the ${schema} schema. Returns at most ${MAX_ROWS} rows. On an error you get the database message; fix the query and retry.`,
   effect: "read",
   maxOutputChars: 4000,
   input: z.object({ sql: z.string().min(1).max(4000).describe("A single SELECT (or WITH ... SELECT) statement") }),
@@ -115,5 +115,5 @@ Call describe_schema first and follow the business definitions in its documentat
 Answer with SQL, never by guessing. If a query fails, read the error, fix the query and run it again.
 Before answering, check the result makes sense (e.g. ties, NULLs, date ranges). Only share a report when the user asks for one.
 Reply in one or two sentences, and end with a final line in the form "Answer: <value>".`,
-  tools: [describeSchema, runSql, shareReport],
+  tools: [describeSchema, sqlTool("shop"), shareReport],
 });

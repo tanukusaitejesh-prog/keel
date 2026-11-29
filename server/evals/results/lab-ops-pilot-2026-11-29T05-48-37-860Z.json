@@ -1,0 +1,41 @@
+{
+  "phase": "pilot",
+  "model": "groq:openai/gpt-oss-20b",
+  "critic": "groq:openai/gpt-oss-120b",
+  "trials": 3,
+  "startedAt": "2026-11-29T05:48:37.860Z",
+  "pilot": {
+    "passes": 3,
+    "trials": 12,
+    "tokens": 11255,
+    "byCase": {
+      "p-disconnects": {
+        "passes": 0,
+        "trials": 3
+      },
+      "p-kills-ap": {
+        "passes": 0,
+        "trials": 3
+      },
+      "p-rate-na": {
+        "passes": 3,
+        "trials": 3
+      },
+      "p-assists-day": {
+        "passes": 0,
+        "trials": 3
+      }
+    }
+  },
+  "complete": true,
+  "usage": [
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "runs": 12,
+      "tokens": 11255,
+      "waits": 45,
+      "failed": 0
+    }
+  ],
+  "finishedAt": "2026-11-29T05:49:44.136Z"
+}
