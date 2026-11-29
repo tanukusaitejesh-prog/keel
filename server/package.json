@@ -9,6 +9,7 @@
     "chaos": "tsx scripts/chaos.ts",
     "eval": "tsx evals/run.ts",
     "lab": "tsx evals/lab.ts",
+    "lab:ops": "tsx evals/lab-ops.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

@@ -1,0 +1,645 @@
+{
+  "phase": "run",
+  "model": "groq:openai/gpt-oss-20b",
+  "critic": "groq:openai/gpt-oss-120b",
+  "trials": 3,
+  "startedAt": "2026-11-29T05:51:05.440Z",
+  "trainRuns": [
+    {
+      "case": "t-kills",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 868
+    },
+    {
+      "case": "t-kills",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 869
+    },
+    {
+      "case": "t-kills",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 853
+    },
+    {
+      "case": "t-disc-eu",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 914
+    },
+    {
+      "case": "t-disc-eu",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 904
+    },
+    {
+      "case": "t-disc-eu",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 906
+    },
+    {
+      "case": "t-players-na",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 896
+    },
+    {
+      "case": "t-players-na",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 872
+    },
+    {
+      "case": "t-players-na",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 855
+    },
+    {
+      "case": "t-rate",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 970
+    },
+    {
+      "case": "t-rate",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 962
+    },
+    {
+      "case": "t-rate",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 928
+    },
+    {
+      "case": "t-most-kills",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 931
+    },
+    {
+      "case": "t-most-kills",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 956
+    },
+    {
+      "case": "t-most-kills",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 1021
+    },
+    {
+      "case": "t-kills-day",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 953
+    },
+    {
+      "case": "t-kills-day",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 923
+    },
+    {
+      "case": "t-kills-day",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 910
+    },
+    {
+      "case": "t-rate-v2",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 932
+    },
+    {
+      "case": "t-rate-v2",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 962
+    },
+    {
+      "case": "t-rate-v2",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 988
+    },
+    {
+      "case": "t-assists-na",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 934
+    },
+    {
+      "case": "t-assists-na",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 912
+    },
+    {
+      "case": "t-assists-na",
+      "pass": false,
+      "status": "succeeded",
+      "error": null,
+      "tokens": 900
+    }
+  ],
+  "lessons": [
+    {
+      "case": "t-kills",
+      "blame": {
+        "seq": null,
+        "drop": 0,
+        "turns": [
+          {
+            "seq": 0,
+            "samples": 2,
+            "passes": 0
+          },
+          {
+            "seq": 2,
+            "samples": 2,
+            "passes": 0
+          }
+        ],
+        "passingRun": null
+      },
+      "lesson": "When counting occurrences in a table where records may be duplicated, always aggregate on a unique identifier (e.g., COUNT(DISTINCT unique_id)) to avoid double-counting.",
+      "decision": {
+        "promoted": false,
+        "reason": "no significant gain: 4/21 without, 6/21 with (p=0.359)",
+        "target": {
+          "without": {
+            "passes": 4,
+            "trials": 21,
+            "tokens": 19576,
+            "byCase": {
+              "t-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "with": {
+            "passes": 6,
+            "trials": 21,
+            "tokens": 21982,
+            "byCase": {
+              "t-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "p": 0.3592939690500713
+        },
+        "regression": {
+          "without": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          },
+          "with": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          }
+        }
+      }
+    },
+    {
+      "case": "t-disc-eu",
+      "blame": {
+        "seq": null,
+        "drop": 0,
+        "turns": [
+          {
+            "seq": 0,
+            "samples": 2,
+            "passes": 0
+          },
+          {
+            "seq": 2,
+            "samples": 2,
+            "passes": 0
+          }
+        ],
+        "passingRun": null
+      },
+      "lesson": "When aggregating event counts, always deduplicate by a unique event identifier to avoid overcounting duplicates.",
+      "decision": {
+        "promoted": false,
+        "reason": "no significant gain: 4/21 without, 6/21 with (p=0.359)",
+        "target": {
+          "without": {
+            "passes": 4,
+            "trials": 21,
+            "tokens": 20104,
+            "byCase": {
+              "t-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 2,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "with": {
+            "passes": 6,
+            "trials": 21,
+            "tokens": 20672,
+            "byCase": {
+              "t-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 2,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "p": 0.3592939690500713
+        },
+        "regression": {
+          "without": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          },
+          "with": {
+            "passes": 0,
+            "trials": 0,
+            "tokens": 0,
+            "byCase": {}
+          }
+        }
+      }
+    },
+    {
+      "case": "t-kills-day",
+      "blame": {
+        "seq": null,
+        "drop": 0,
+        "turns": [
+          {
+            "seq": 0,
+            "samples": 2,
+            "passes": 0
+          },
+          {
+            "seq": 2,
+            "samples": 2,
+            "passes": 0
+          }
+        ],
+        "passingRun": null
+      },
+      "lesson": "When querying game telemetry, always filter out data from test or synthetic accounts unless they are explicitly required.",
+      "decision": {
+        "promoted": true,
+        "reason": "gain with p=0.004, no regression",
+        "target": {
+          "without": {
+            "passes": 3,
+            "trials": 21,
+            "tokens": 20164,
+            "byCase": {
+              "t-kills": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 2,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "with": {
+            "passes": 12,
+            "trials": 21,
+            "tokens": 21663,
+            "byCase": {
+              "t-kills": {
+                "passes": 1,
+                "trials": 3
+              },
+              "t-disc-eu": {
+                "passes": 0,
+                "trials": 3
+              },
+              "t-players-na": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-most-kills": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-kills-day": {
+                "passes": 2,
+                "trials": 3
+              },
+              "t-rate-v2": {
+                "passes": 3,
+                "trials": 3
+              },
+              "t-assists-na": {
+                "passes": 0,
+                "trials": 3
+              }
+            }
+          },
+          "p": 0.004420241343380927
+        },
+        "regression": {
+          "without": {
+            "passes": 9,
+            "trials": 9,
+            "tokens": 7675,
+            "byCase": {
+              "r-matches-v1": {
+                "passes": 3,
+                "trials": 3
+              },
+              "r-loadtest": {
+                "passes": 3,
+                "trials": 3
+              },
+              "r-deliveries": {
+                "passes": 3,
+                "trials": 3
+              }
+            }
+          },
+          "with": {
+            "passes": 9,
+            "trials": 9,
+            "tokens": 8313,
+            "byCase": {
+              "r-matches-v1": {
+                "passes": 3,
+                "trials": 3
+              },
+              "r-loadtest": {
+                "passes": 3,
+                "trials": 3
+              },
+              "r-deliveries": {
+                "passes": 3,
+                "trials": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "promoted": [
+    "When querying game telemetry, always filter out data from test or synthetic accounts unless they are explicitly required."
+  ],
+  "heldOut": {
+    "without": {
+      "passes": 6,
+      "trials": 24,
+      "tokens": 22332,
+      "byCase": {
+        "h-assists": {
+          "passes": 0,
+          "trials": 3
+        },
+        "h-kills-na": {
+          "passes": 0,
+          "trials": 3
+        },
+        "h-players-eu": {
+          "passes": 0,
+          "trials": 3
+        },
+        "h-rate-eu": {
+          "passes": 2,
+          "trials": 3
+        },
+        "h-most-assists": {
+          "passes": 1,
+          "trials": 3
+        },
+        "h-disc-day": {
+          "passes": 0,
+          "trials": 3
+        },
+        "h-rate-v3": {
+          "passes": 3,
+          "trials": 3
+        },
+        "h-disc-ap": {
+          "passes": 0,
+          "trials": 3
+        }
+      }
+    },
+    "with": {
+      "passes": 12,
+      "trials": 24,
+      "tokens": 25253,
+      "byCase": {
+        "h-assists": {
+          "passes": 2,
+          "trials": 3
+        },
+        "h-kills-na": {
+          "passes": 0,
+          "trials": 3
+        },
+        "h-players-eu": {
+          "passes": 3,
+          "trials": 3
+        },
+        "h-rate-eu": {
+          "passes": 1,
+          "trials": 3
+        },
+        "h-most-assists": {
+          "passes": 2,
+          "trials": 3
+        },
+        "h-disc-day": {
+          "passes": 1,
+          "trials": 3
+        },
+        "h-rate-v3": {
+          "passes": 3,
+          "trials": 3
+        },
+        "h-disc-ap": {
+          "passes": 0,
+          "trials": 3
+        }
+      }
+    },
+    "p": 0.06754771835780016,
+    "casesImproved": 4,
+    "casesWorsened": 1
+  },
+  "complete": true,
+  "usage": [
+    {
+      "model": "groq:openai/gpt-oss-20b",
+      "runs": 228,
+      "tokens": 218043,
+      "waits": 2689,
+      "failed": 0
+    },
+    {
+      "model": "groq:openai/gpt-oss-120b",
+      "runs": 3,
+      "tokens": 4096,
+      "waits": 0,
+      "failed": 0
+    }
+  ],
+  "finishedAt": "2026-11-29T06:19:49.785Z"
+}
