@@ -147,6 +147,37 @@ good by chance. It does **not** show that the loop improves an agent: the model 
 ceiling on these cases, and with 3 runs per arm only 0 of 3 against 3 of 3 can pass the gate. A
 useful test needs a task the model fails more often and more runs per arm.
 
+### Second live experiment: held-out passes doubled, but short of the bar set in advance
+
+A harder task: questions over synthetic game telemetry with three documented traps (events delivered
+more than once, load-test accounts, running matches). The suites, rules and success bar (p <= 0.05)
+were committed in [`server/evals/lab-ops.ts`](server/evals/lab-ops.ts) and
+[`ops-bench.ts`](server/evals/ops-bench.ts) before the main run. The pilot used separate questions;
+it was revised once, from 0 of 12 to 3 of 12, and both pilots are saved. There was one main run:
+231 runs, about 222,000 tokens (2026-11-29).
+
+| Stage | Without | With | One-sided Fisher p |
+|---|---:|---:|---:|
+| Lesson 1, deduplicate events (7 train cases) | 4 of 21 | 6 of 21 | 0.36, rejected |
+| Lesson 2, deduplicate events, from another case | 4 of 21 | 6 of 21 | 0.36, rejected |
+| Lesson 3, exclude test accounts | 3 of 21 | 12 of 21 | 0.004, **promoted** |
+| Regression cases for lesson 3 | 9 of 9 | 9 of 9 | |
+| **Held-out, the primary result** | **6 of 24** | **12 of 24** | **0.068** |
+
+On held-out cases, 4 improved and 1 got worse. **The bar was 0.05, so this does not count as a
+success.** It is a promising result that would need a larger, separate run to confirm.
+
+What it does and doesn't show:
+
+- The notes in the prompt already state every trap, so the lesson makes the model apply what it was
+  told. Held-out questions share the database and the traps with the training ones, so this is not
+  evidence of general improvement.
+- Runs of the same case are not independent, so the p values are optimistic.
+- Blame found nothing: every replay of the failed runs also failed, so the critic worked from the
+  failed trace alone. The replay gate did the work here, not localization.
+- Both rejected lessons were correct. Most event questions need deduplication and account filtering
+  together, and lessons are gated one at a time, so a lesson that only helps in combination is missed.
+
 ## Running it
 
 Requires Node.js 22+ and PostgreSQL 14+ (`docker compose up -d` starts one).
