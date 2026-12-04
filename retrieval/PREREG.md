@@ -75,4 +75,21 @@ the hybrid uses the best dense variant for the same query type.
 
 ## Amendments
 
-(none yet)
+**Amendment 1 (2026-12-05, after the development grid and before any 2022 run).**
+The criteria-aware score as pre-registered, max(summary, inclusion) - lambda x
+max(exclusion), treats a trial that has **no exclusion text** as if its exclusion
+similarity were 0. Every trial that does have exclusion text gets a penalty of
+lambda x (cosine around 0.5-0.8), so the 5.6% of 2021 trials without exclusion text
+jump ahead of all the others. On 2021, at every lambda > 0, 99.9-100% of the
+note-query top-10 are such trials (8.7% at lambda = 0), and nDCG@10 falls from 0.428
+to 0.189. This is a missing-value bug in the method, not evidence about exclusion
+criteria.
+
+- The pre-registered rule is kept: lambda is chosen on dev, which picks lambda = 0
+  (summary and inclusion passages only, exclusion passages ignored). H1 and H2 are run
+  exactly as written.
+- **Exploratory only:** a relative penalty, pos - lambda x max(0, neg - pos), with no
+  penalty when a trial has no exclusion text (`dense_rel`, `python -m trialmatch.run
+  explore`). It penalises only exclusion text that matches the patient better than the
+  trial's own description. Its lambda is chosen on 2021, it is run once on 2022 next to
+  the frozen pipelines, and it is kept out of `results.json` so it cannot become Final.

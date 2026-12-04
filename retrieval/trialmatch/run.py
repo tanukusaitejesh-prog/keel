@@ -75,6 +75,8 @@ class Year:
             return self.dense("passages").search(query)
         if kind == "dense_crit":
             return self.dense("passages").search(query, lam=lam)
+        if kind == "dense_rel":  # exploratory, amendment 1
+            return self.dense("passages").search(query, lam=lam, relative=True)
         raise ValueError(kind)
 
     def execute(self, spec: dict) -> tuple[dict[str, list[str]], float]:
@@ -115,7 +117,7 @@ def name_of(spec: dict) -> str:
     return s
 
 
-def score(Y: Year, spec: dict, out_dir: Path, results: dict) -> dict:
+def score(Y: Year, spec: dict, out_dir: Path, results: dict, fname: str = "results.json") -> dict:
     name = name_of(spec)
     if name in results:
         return results[name]
@@ -131,7 +133,7 @@ def score(Y: Year, spec: dict, out_dir: Path, results: dict) -> dict:
                 f.write(f"{q}\t{d}\t{r + 1}\n")
     print(f"{name:70s} nDCG@10 {res['nDCG@10']:.3f}  P@10 {res['P@10']:.3f}  MRR {res['MRR']:.3f}  "
           f"R@100 {res['R@100']:.3f}  Excl@10 {res['ExclShare@10']:.3f}  {sec * 1000:.0f} ms", flush=True)
-    (out_dir / "results.json").write_text(json.dumps(results, indent=1))
+    (out_dir / fname).write_text(json.dumps(results, indent=1))
     return res
 
 
@@ -214,6 +216,42 @@ def test() -> None:
     print("\n".join(md))
 
 
+def explore() -> None:
+    """Amendment 1 (exploratory): relative exclusion penalty. Kept out of results.json so it
+    can never be picked as Final; λ chosen on dev, then run once on 2022 next to the frozen runs."""
+    out_md = []
+    chosen = {}
+    for year, tag in ((2021, "dev"), (2022, "test")):
+        Y = Year(year)
+        out = ROOT / "results" / tag
+        out.mkdir(parents=True, exist_ok=True)
+        rf = out / "explore.json"
+        results = json.loads(rf.read_text()) if rf.exists() else {}
+        if tag == "dev":
+            for qtype in ("note", "llm"):
+                for filt in (False, True):
+                    for lam in LAMBDAS[1:]:
+                        score(Y, dict(query=qtype, first="dense_rel", lam=lam, filter=filt), out, results, "explore.json")
+            for qtype in ("note", "llm"):
+                for filt in (False, True):
+                    cand = [r for r in results.values() if r["spec"]["query"] == qtype
+                            and bool(r["spec"].get("filter")) == filt]
+                    chosen[(qtype, filt)] = max(cand, key=lambda r: r["nDCG@10"])["spec"]
+        else:
+            for spec in chosen.values():
+                score(Y, spec, out, results, "explore.json")
+        # show the pre-registered BM25 baseline and criteria-aware rows from the same year beside them
+        main = json.loads((out / "results.json").read_text())
+        shown = {**{k: v for k, v in main.items() if k in ("note:bm25", "note:dense_pass") or
+                    v["spec"]["first"] == "dense_crit"}, **results}
+        out_md += [f"## {tag} ({year})", "", table(shown, "note:bm25"), ""]
+    md = ["# Exploratory: relative exclusion penalty (PREREG amendment 1)", "",
+          "Not a pre-registered test and not eligible to be Final. λ for the 2022 rows was the dev best "
+          "for each query type and filter setting.", "", *out_md]
+    (ROOT / "results" / "explore_results.md").write_text("\n".join(md), encoding="utf-8")
+    print("\n".join(md))
+
+
 if __name__ == "__main__":
     load_env()
-    {"dev": dev, "test": test}[sys.argv[1]]()
+    {"dev": dev, "test": test, "explore": explore}[sys.argv[1]]()

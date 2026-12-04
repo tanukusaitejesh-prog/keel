@@ -10,6 +10,18 @@ import numpy as np
 from .data import DATA, Trial
 
 CACHE = DATA / "cache"
+
+
+def _device() -> str:
+    try:
+        import torch
+
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    except ImportError:
+        return "cpu"
+
+
+DEVICE = _device()
 BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
 
@@ -54,11 +66,13 @@ class Dense:
     """Embeds once per (model, mode) and caches to disk; cosine similarity via dot product."""
 
     def __init__(self, trials: list[Trial], model: str = "BAAI/bge-small-en-v1.5",
-                 mode: str = "passages", batch_size: int = 64):
+                 mode: str = "passages", batch_size: int = 16):
         from sentence_transformers import SentenceTransformer
 
         self.model_name, self.mode = model, mode
-        self.enc = SentenceTransformer(model, device="cpu")
+        self.enc = SentenceTransformer(model, device=DEVICE)
+        if DEVICE == "cuda":
+            self.enc.half()
         self.enc.max_seq_length = 512
         self.ids = [t.nct for t in trials]
         if mode == "whole":
@@ -86,8 +100,15 @@ class Dense:
         q = self.enc.encode([prefix + query], normalize_embeddings=True)[0]
         return self.emb @ q
 
-    def search(self, query: str, k: int = 1000, lam: float | None = None) -> list[tuple[str, float]]:
-        """lam=None: max over all chunks. lam>=0: criteria-aware max(summary, inclusion) - lam*max(exclusion)."""
+    def search(self, query: str, k: int = 1000, lam: float | None = None,
+               relative: bool = False) -> list[tuple[str, float]]:
+        """lam=None: max over all chunks. lam>=0: criteria-aware max(summary, inclusion) - lam*max(exclusion).
+
+        The pre-registered form scores a trial with no exclusion text as if its exclusion
+        similarity were 0, which hands those trials a bonus over every other trial (see
+        PREREG amendment 1). relative=True (exploratory) penalises only exclusion text that
+        matches the patient better than the trial's own summary/inclusion text:
+        pos - lam*max(0, neg - pos), and no penalty when there is no exclusion text."""
         s = self.chunk_scores(query)
         n = len(self.ids)
         if lam is None:
@@ -100,8 +121,11 @@ class Dense:
             ex = ~keep
             negmax = np.full(n, -np.inf)
             np.maximum.at(negmax, self.owner[ex], s[ex])
-            neg = np.where(np.isfinite(negmax), negmax, 0.0)
-            doc = pos - lam * neg
+            if relative:
+                doc = pos - lam * np.maximum(0.0, np.where(np.isfinite(negmax), negmax - pos, 0.0))
+            else:
+                neg = np.where(np.isfinite(negmax), negmax, 0.0)
+                doc = pos - lam * neg
         top = np.argsort(-doc)[:k]
         return [(self.ids[i], float(doc[i])) for i in top]
 
@@ -115,27 +139,36 @@ def rrf(*runs: list[tuple[str, float]], k: int = 60, depth: int = 1000) -> list[
     return sorted(score.items(), key=lambda x: -x[1])
 
 
+AGE_UNIT = re.compile(r"\b(\d{1,3})[- ]?(day|week|month)s?[- ]old\b", re.I)
 AGE_SEX = [
-    (re.compile(r"\b(\d{1,3})[- ]?(?:year|yr|yo|y/o|y\.o\.)s?[- ]?(?:old)?\s*(?:-)?\s*(man|woman|male|female|boy|girl|gentleman|lady|m|f)?\b", re.I)),
-    (re.compile(r"\b(\d{1,3})\s*(m|f|M|F)\b")),
+    re.compile(r"\b(\d{1,3})[- ]?(?:year|yr|yo|y/o|y\.o\.)s?[- ]?(?:old)?\s*-?\s*"
+               r"(man|woman|male|female|boy|girl|gentleman|lady|m|f)?\b", re.I),
+    re.compile(r"\b(\d{1,3})\s?(M|F)\b"),
 ]
 MALE = {"man", "male", "boy", "gentleman", "m", "he", "his", "him"}
 FEMALE = {"woman", "female", "girl", "lady", "f", "she", "her"}
 
 
 def age_sex(note: str) -> tuple[float | None, str | None]:
-    age = sex = None
+    """Earliest age mention wins; sex from the same phrase, else from pronoun counts."""
+    found = []
     for pat in AGE_SEX:
         m = pat.search(note)
         if m:
-            age = float(m.group(1))
-            if m.lastindex and m.lastindex >= 2 and m.group(2):
-                g = m.group(2).lower()
-                sex = "male" if g in MALE else "female" if g in FEMALE else None
-            break
+            g = m.group(2).lower() if m.lastindex and m.lastindex >= 2 and m.group(2) else None
+            found.append((m.start(), float(m.group(1)), g))
+    m = AGE_UNIT.search(note)
+    if m:
+        per = {"day": 365, "week": 52, "month": 12}[m.group(2).lower()]
+        found.append((m.start(), float(m.group(1)) / per, None))
+    age = sex = None
+    if found:
+        _, age, g = min(found)
+        sex = "male" if g in MALE else "female" if g in FEMALE else None
     if sex is None:
         words = re.findall(r"[a-z]+", note.lower())
-        m_, f_ = sum(w in MALE for w in words), sum(w in FEMALE for w in words)
+        m_ = sum(w in MALE - {"m"} for w in words)  # single letters are unsafe outside the age phrase
+        f_ = sum(w in FEMALE - {"f"} for w in words)
         sex = "male" if m_ > f_ else "female" if f_ > m_ else None
     return age, sex
 
@@ -157,7 +190,9 @@ class CrossEncoderReranker:
         from sentence_transformers import CrossEncoder
 
         self.name = model
-        self.ce = CrossEncoder(model, device="cpu", max_length=512)
+        self.ce = CrossEncoder(model, device=DEVICE, max_length=512)
+        if DEVICE == "cuda":
+            self.ce.model.half()
 
     def rerank(self, query: str, cands: list[Trial], batch_size: int = 16) -> list[tuple[str, float]]:
         pairs = [(query, f"{t.summary} Inclusion criteria: {t.inclusion}") for t in cands]
