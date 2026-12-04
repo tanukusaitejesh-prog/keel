@@ -1,0 +1,78 @@
+# Pre-registration: matching patient notes to trial eligibility criteria
+
+Written before any retrieval method was run. Changes after that are listed under
+*Amendments*.
+
+## Why this task
+
+An operations agent often has to match a patient's documents against long criteria
+written by someone else (a payer policy, a referral pathway, a trial protocol). Trial
+eligibility is the open, labelled version of that problem: TREC Clinical Trials gives
+free-text patient notes and graded judgements of which trials each patient is
+**eligible** for, **excluded** from, or for which the trial is **not relevant**.
+
+## Data
+
+- Corpus: ClinicalTrials.gov snapshot of 2021-04-27, distributed by the TREC
+  Clinical Trials track (used for both the 2021 and 2022 tracks).
+- **Development set:** TREC CT 2021, 75 topics, 35,832 judgements. Every choice
+  (chunking, models, weights, thresholds) is made here.
+- **Test set:** TREC CT 2022, 50 topics. Run **once**, after the pipeline is frozen
+  in a commit, for the methods named below.
+- Ranking universe: for each year, all trials judged for any topic of that year
+  (26,162 for 2021). A trial judged only for other topics counts as not relevant.
+  This is a re-ranking setting over a judged pool, not full-collection retrieval;
+  absolute scores are not comparable with full-collection TREC runs.
+
+## Metrics (TREC CT official definitions)
+
+- **nDCG@10** with gains eligible = 2, excluded = 1, not relevant = 0 (primary).
+- **P@10** and **MRR** counting only *eligible* trials.
+- **Recall@100** of eligible trials (for first-stage retrievers).
+- **Excluded share@10:** excluded / (eligible + excluded) among the top 10. A
+  retriever that matches the disease but ignores exclusion criteria scores high here.
+- Latency per query (wall clock, this laptop's CPU) and API cost where an LLM is used.
+- Paired two-sided randomisation test over topics, 10,000 permutations.
+
+## Methods to compare on the development set
+
+1. **BM25** over the whole trial text (`bm25s`, default k1 = 1.5, b = 0.75, English
+   stemming and stopwords).
+2. **Dense, whole document:** `BAAI/bge-small-en-v1.5`, trial text truncated at the
+   model's 512 tokens.
+3. **Dense, passages:** each trial is cut into three fields, summary / inclusion /
+   exclusion (split at the first "Exclusion Criteria" heading), and each field into
+   200-word windows with a 150-word stride; score = max over all passages.
+4. **Dense, criteria-aware:** the same passages, but score = max(summary, inclusion)
+   - lambda * max(exclusion), lambda in {0, 0.25, 0.5, 1}. With lambda = 0 this only
+   drops exclusion passages from the max. Methods 3 and 4 share one set of
+   embeddings, so they differ only in the scoring rule.
+5. **Hybrid:** reciprocal-rank fusion (k = 60) of BM25 and the best dense variant.
+6. **Demographic filter:** drop trials whose minimum/maximum age or gender exclude the
+   patient. Age and sex are extracted from the note by a regex, checked by hand on all
+   125 notes.
+7. **LLM query extraction:** `gpt-oss-20b` (Groq) rewrites the note as a short list of
+   the conditions that matter for enrolment; used as the query for 1-5.
+8. **Cross-encoder re-ranking** of the top 30 (CPU budget) of the best first stage
+   with `BAAI/bge-reranker-base` and with `ncbi/MedCPT-Cross-Encoder`, using either the
+   note or the LLM query as the query side.
+
+Selection rule: the **Final** pipeline is whichever configuration above has the
+highest development nDCG@10 (`python -m trialmatch.run dev` writes it to
+`results/frozen.json`). Demographic filtering can be combined with any first stage;
+the hybrid uses the best dense variant for the same query type.
+
+## Test-set comparisons (fixed now)
+
+- **Baseline:** BM25 (1).
+- **Final:** the single pipeline with the best development nDCG@10.
+- **Primary (H1):** on 2022, Final beats BM25 on nDCG@10 by at least **0.03** absolute
+  and the randomisation test gives p < 0.05.
+- **Secondary (H2):** criteria-aware chunking with the dev-chosen lambda lowers
+  excluded share@10 relative to dense passages on 2022 (descriptive, with the
+  randomisation p).
+- Everything else on 2022 is reported, but only H1 and H2 are tests.
+
+## Amendments
+
+(none yet)

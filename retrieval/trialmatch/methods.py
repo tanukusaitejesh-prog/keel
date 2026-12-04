@@ -1,0 +1,167 @@
+"""Retrievers: BM25, dense (whole / passages / criteria-aware), fusion, filters, re-rankers."""
+from __future__ import annotations
+
+import re
+import time
+from pathlib import Path
+
+import numpy as np
+
+from .data import DATA, Trial
+
+CACHE = DATA / "cache"
+BGE_QUERY = "Represent this sentence for searching relevant passages: "
+
+
+# ---------- BM25 ----------
+class BM25:
+    def __init__(self, trials: list[Trial]):
+        import bm25s
+        import Stemmer
+
+        self.ids = [t.nct for t in trials]
+        self.stem = Stemmer.Stemmer("english")
+        tok = bm25s.tokenize([t.full_text for t in trials], stopwords="en", stemmer=self.stem,
+                             show_progress=False)
+        self.model = bm25s.BM25(k1=1.5, b=0.75)
+        self.model.index(tok, show_progress=False)
+
+    def search(self, query: str, k: int = 1000) -> list[tuple[str, float]]:
+        import bm25s
+
+        q = bm25s.tokenize([query], stopwords="en", stemmer=self.stem, show_progress=False)
+        docs, scores = self.model.retrieve(q, k=min(k, len(self.ids)), show_progress=False)
+        return [(self.ids[i], float(s)) for i, s in zip(docs[0], scores[0])]
+
+
+# ---------- chunking ----------
+def windows(text: str, size: int = 200, stride: int = 150) -> list[str]:
+    w = text.split()
+    if not w:
+        return []
+    return [" ".join(w[i:i + size]) for i in range(0, max(1, len(w) - size + stride), stride)]
+
+
+def field_chunks(t: Trial) -> list[tuple[str, str]]:
+    out = [("summary", c) for c in windows(t.summary)]
+    out += [("inclusion", c) for c in windows(t.inclusion)]
+    out += [("exclusion", c) for c in windows(t.exclusion)]
+    return out
+
+
+# ---------- dense ----------
+class Dense:
+    """Embeds once per (model, mode) and caches to disk; cosine similarity via dot product."""
+
+    def __init__(self, trials: list[Trial], model: str = "BAAI/bge-small-en-v1.5",
+                 mode: str = "passages", batch_size: int = 64):
+        from sentence_transformers import SentenceTransformer
+
+        self.model_name, self.mode = model, mode
+        self.enc = SentenceTransformer(model, device="cpu")
+        self.enc.max_seq_length = 512
+        self.ids = [t.nct for t in trials]
+        if mode == "whole":
+            texts, owner, field = [t.full_text for t in trials], list(range(len(trials))), ["all"] * len(trials)
+        else:
+            texts, owner, field = [], [], []
+            for i, t in enumerate(trials):
+                for f, c in field_chunks(t):
+                    texts.append(c), owner.append(i), field.append(f)
+        self.owner, self.field = np.array(owner), np.array(field)
+        CACHE.mkdir(parents=True, exist_ok=True)
+        tag = re.sub(r"\W", "_", model)
+        path = CACHE / f"{tag}_{mode}_{len(trials)}.npy"
+        if path.exists():
+            self.emb = np.load(path)
+        else:
+            t0 = time.time()
+            self.emb = self.enc.encode(texts, batch_size=batch_size, normalize_embeddings=True,
+                                       show_progress_bar=True, convert_to_numpy=True).astype(np.float32)
+            np.save(path, self.emb)
+            print(f"embedded {len(texts)} {mode} chunks in {time.time() - t0:.0f}s")
+
+    def chunk_scores(self, query: str) -> np.ndarray:
+        prefix = BGE_QUERY if "bge" in self.model_name else ""
+        q = self.enc.encode([prefix + query], normalize_embeddings=True)[0]
+        return self.emb @ q
+
+    def search(self, query: str, k: int = 1000, lam: float | None = None) -> list[tuple[str, float]]:
+        """lam=None: max over all chunks. lam>=0: criteria-aware max(summary, inclusion) - lam*max(exclusion)."""
+        s = self.chunk_scores(query)
+        n = len(self.ids)
+        if lam is None:
+            doc = np.full(n, -np.inf)
+            np.maximum.at(doc, self.owner, s)
+        else:
+            pos, neg = np.full(n, -np.inf), np.full(n, 0.0)
+            keep = self.field != "exclusion"
+            np.maximum.at(pos, self.owner[keep], s[keep])
+            ex = ~keep
+            negmax = np.full(n, -np.inf)
+            np.maximum.at(negmax, self.owner[ex], s[ex])
+            neg = np.where(np.isfinite(negmax), negmax, 0.0)
+            doc = pos - lam * neg
+        top = np.argsort(-doc)[:k]
+        return [(self.ids[i], float(doc[i])) for i in top]
+
+
+# ---------- fusion / filters ----------
+def rrf(*runs: list[tuple[str, float]], k: int = 60, depth: int = 1000) -> list[tuple[str, float]]:
+    score: dict[str, float] = {}
+    for run in runs:
+        for r, (d, _) in enumerate(run[:depth]):
+            score[d] = score.get(d, 0.0) + 1.0 / (k + r + 1)
+    return sorted(score.items(), key=lambda x: -x[1])
+
+
+AGE_SEX = [
+    (re.compile(r"\b(\d{1,3})[- ]?(?:year|yr|yo|y/o|y\.o\.)s?[- ]?(?:old)?\s*(?:-)?\s*(man|woman|male|female|boy|girl|gentleman|lady|m|f)?\b", re.I)),
+    (re.compile(r"\b(\d{1,3})\s*(m|f|M|F)\b")),
+]
+MALE = {"man", "male", "boy", "gentleman", "m", "he", "his", "him"}
+FEMALE = {"woman", "female", "girl", "lady", "f", "she", "her"}
+
+
+def age_sex(note: str) -> tuple[float | None, str | None]:
+    age = sex = None
+    for pat in AGE_SEX:
+        m = pat.search(note)
+        if m:
+            age = float(m.group(1))
+            if m.lastindex and m.lastindex >= 2 and m.group(2):
+                g = m.group(2).lower()
+                sex = "male" if g in MALE else "female" if g in FEMALE else None
+            break
+    if sex is None:
+        words = re.findall(r"[a-z]+", note.lower())
+        m_, f_ = sum(w in MALE for w in words), sum(w in FEMALE for w in words)
+        sex = "male" if m_ > f_ else "female" if f_ > m_ else None
+    return age, sex
+
+
+def demographic_ok(t: Trial, age: float | None, sex: str | None) -> bool:
+    if age is not None:
+        if t.min_age is not None and age < t.min_age:
+            return False
+        if t.max_age is not None and age > t.max_age:
+            return False
+    if sex and t.gender in ("Male", "Female") and t.gender.lower() != sex:
+        return False
+    return True
+
+
+# ---------- re-rankers ----------
+class CrossEncoderReranker:
+    def __init__(self, model: str):
+        from sentence_transformers import CrossEncoder
+
+        self.name = model
+        self.ce = CrossEncoder(model, device="cpu", max_length=512)
+
+    def rerank(self, query: str, cands: list[Trial], batch_size: int = 16) -> list[tuple[str, float]]:
+        pairs = [(query, f"{t.summary} Inclusion criteria: {t.inclusion}") for t in cands]
+        s = self.ce.predict(pairs, batch_size=batch_size, show_progress_bar=False)
+        s = np.asarray(s).reshape(len(cands), -1)[:, 0] if np.ndim(s) > 1 else np.asarray(s)
+        order = np.argsort(-s)
+        return [(cands[i].nct, float(s[i])) for i in order]
