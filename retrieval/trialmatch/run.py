@@ -6,10 +6,13 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import time
 from pathlib import Path
+
+import numpy as np
 
 from . import methods as M
 from .data import load_corpus, qrels, topics
@@ -198,22 +201,73 @@ def test() -> None:
     results: dict = {}
     for spec in frozen.values():
         score(Y, spec, out, results)
+    report_test(len(Y.trials))
+
+
+def paired_delta(a: dict[str, float], b: dict[str, float]) -> tuple[float, int]:
+    """Mean of a - b over topics where both are defined (the same topics the test uses)."""
+    keys = [q for q in a if q in b and not (math.isnan(a[q]) or math.isnan(b[q]))]
+    return float(np.mean([a[q] - b[q] for q in keys])), len(keys)
+
+
+def report_test(n_trials: int) -> None:
+    """Verdict from results/test/results.json (re-runnable without touching the rankings).
+
+    Excluded share@10 is undefined (NaN) for a topic with no judged trial in the top 10, and
+    different runs have different undefined topics, so the H2 difference is paired over the
+    topics where both runs are defined. ms/query is in results/test/latency.json: the
+    seconds_per_query recorded during the run include building the 2022 index, which
+    happens lazily inside the first query."""
+    frozen = json.loads((ROOT / "results" / "frozen.json").read_text())
+    out = ROOT / "results" / "test"
+    results = json.loads((out / "results.json").read_text())
     b = results[name_of(frozen["baseline"])]["per_topic"]
     f = results[name_of(frozen["final"])]["per_topic"]
     p_ = results[name_of(frozen["h2_passages"])]["per_topic"]
     c_ = results[name_of(frozen["h2_criteria"])]["per_topic"]
-    d = mean(f["nDCG@10"]) - mean(b["nDCG@10"])
+    d, n1 = paired_delta(f["nDCG@10"], b["nDCG@10"])
     p1 = randomization_test(f["nDCG@10"], b["nDCG@10"])
-    h2 = mean(c_["ExclShare@10"]) - mean(p_["ExclShare@10"])
+    h2, n2 = paired_delta(c_["ExclShare@10"], p_["ExclShare@10"])
     p2 = randomization_test(c_["ExclShare@10"], p_["ExclShare@10"])
-    verdict = {"H1_delta_nDCG@10": d, "H1_p": p1, "H1_pass": bool(d >= 0.03 and p1 < 0.05),
-               "H2_delta_excluded_share": h2, "H2_p": p2}
+    verdict = {"H1_delta_nDCG@10": d, "H1_topics": n1, "H1_p": p1, "H1_pass": bool(d >= 0.03 and p1 < 0.05),
+               "H2_delta_excluded_share_paired": h2, "H2_topics": n2, "H2_p": p2,
+               "H2_supported": bool(h2 < 0 and p2 < 0.05)}
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1))
+    lat_f = out / "latency.json"
+    if lat_f.exists():
+        lat = json.loads(lat_f.read_text())
+        for name, r in results.items():
+            if name in lat:
+                r["seconds_per_query"] = lat[name] / 1000
     md = ["# Test results: TREC CT 2022 (50 topics), run once", "",
-          f"Ranking universe: {len(Y.trials)} judged trials.", "", table(results, name_of(frozen["baseline"])),
+          f"Ranking universe: {n_trials} judged trials. ms/query: warm, median "
+          f"(`python -m trialmatch.run latency`).", "", table(results, name_of(frozen["baseline"])),
           "", "```json", json.dumps(verdict, indent=1), "```"]
     (out / "test_results.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
+
+
+def latency() -> None:
+    """Warm per-query latency (median ms) of the frozen pipelines on 2022. Rankings are not re-scored."""
+    import statistics
+
+    frozen = json.loads((ROOT / "results" / "frozen.json").read_text())
+    Y = Year(2022)
+    lat = {}
+    for spec in frozen.values():
+        Y.execute(spec)  # warm-up: builds indexes, loads models
+        times = []
+        for q in Y.notes:
+            one = dict(Y.notes)
+            Y.notes = {q: one[q]}
+            t0 = time.perf_counter()
+            Y.execute(spec)
+            times.append(1000 * (time.perf_counter() - t0))
+            Y.notes = one
+        lat[name_of(spec)] = statistics.median(times)
+        print(f"{name_of(spec):70s} {lat[name_of(spec)]:.0f} ms (median, warm)", flush=True)
+    (ROOT / "results" / "test" / "latency.json").write_text(json.dumps(lat, indent=1))
+    report_test(len(Y.trials))
 
 
 def explore() -> None:
@@ -254,4 +308,4 @@ def explore() -> None:
 
 if __name__ == "__main__":
     load_env()
-    {"dev": dev, "test": test, "explore": explore}[sys.argv[1]]()
+    {"dev": dev, "test": test, "explore": explore, "latency": latency}[sys.argv[1]]()
