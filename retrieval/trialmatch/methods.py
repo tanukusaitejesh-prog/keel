@@ -75,18 +75,24 @@ class Dense:
             self.enc.half()
         self.enc.max_seq_length = 512
         self.ids = [t.nct for t in trials]
-        if mode == "whole":
-            texts, owner, field = [t.full_text for t in trials], list(range(len(trials))), ["all"] * len(trials)
-        else:
-            texts, owner, field = [], [], []
-            for i, t in enumerate(trials):
-                for f, c in field_chunks(t):
-                    texts.append(c), owner.append(i), field.append(f)
-        self.owner, self.field = np.array(owner), np.array(field)
         CACHE.mkdir(parents=True, exist_ok=True)
         tag = re.sub(r"\W", "_", model)
         path = CACHE / f"{tag}_{mode}_{len(trials)}.npy"
-        if path.exists():
+        cached = path.exists()
+        # keep chunk texts only when they still have to be embedded (they are ~0.5 GB for passages)
+        texts, owner, field = [], [], []
+        if mode == "whole":
+            owner, field = list(range(len(trials))), ["all"] * len(trials)
+            if not cached:
+                texts = [t.full_text for t in trials]
+        else:
+            for i, t in enumerate(trials):
+                for f, c in field_chunks(t):
+                    owner.append(i), field.append(f)
+                    if not cached:
+                        texts.append(c)
+        self.owner, self.field = np.array(owner, dtype=np.int32), np.array(field)
+        if cached:
             self.emb = np.load(path)
         else:
             t0 = time.time()
@@ -185,12 +191,18 @@ def demographic_ok(t: Trial, age: float | None, sex: str | None) -> bool:
 
 
 # ---------- re-rankers ----------
+# MedCPT's main branch has only a pickle checkpoint, which transformers refuses to load
+# with torch < 2.6. Hugging Face's conversion bot published the same weights as
+# safetensors in PR 3; pin that commit.
+REVISIONS = {"ncbi/MedCPT-Cross-Encoder": "75e855e5aaeda1e16da04a894207072d4b0db66a"}
+
+
 class CrossEncoderReranker:
     def __init__(self, model: str):
         from sentence_transformers import CrossEncoder
 
         self.name = model
-        self.ce = CrossEncoder(model, device=DEVICE, max_length=512)
+        self.ce = CrossEncoder(model, device=DEVICE, max_length=512, revision=REVISIONS.get(model))
         if DEVICE == "cuda":
             self.ce.model.half()
 
