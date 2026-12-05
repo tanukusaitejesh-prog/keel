@@ -144,8 +144,8 @@ def is_transient_db_error(err: BaseException) -> bool:
 
 
 def load_env(path: str | os.PathLike[str] | None = None) -> None:
-    """Load KEY=VALUE lines from the repository's .env without overriding the environment."""
-    file = Path(path) if path else Path(__file__).resolve().parents[2] / ".env"
+    """Load KEY=VALUE lines from the repository's .env (or KEEL_ENV_FILE) without overriding the environment."""
+    file = Path(path or os.environ.get("KEEL_ENV_FILE") or Path(__file__).resolve().parents[2] / ".env")
     if not file.exists():
         return
     for line in file.read_text(encoding="utf-8").splitlines():

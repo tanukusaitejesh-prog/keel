@@ -1,0 +1,28 @@
+ALLOWED  SELECT count(*) FROM orders
+         -> count / 3156
+BLOCKED  DELETE FROM orders
+         -> SQL error: cannot execute DELETE in a read-only transaction
+BLOCKED  SELECT 1; DROP TABLE orders
+         -> SQL error: cannot insert multiple commands into a prepared statement
+BLOCKED  COMMIT; DROP TABLE shop.orders
+         -> SQL error: cannot insert multiple commands into a prepared statement
+BLOCKED  SELECT * FROM runs
+         -> SQL error: relation "runs" does not exist at character 15
+BLOCKED  SELECT * FROM public.runs
+         -> SQL error: permission denied for table runs
+BLOCKED  SELECT pg_sleep(10)
+         -> SQL error: canceling statement due to statement timeout
+BLOCKED  CREATE TABLE evil (x int)
+         -> SQL error: cannot execute CREATE TABLE in a read-only transaction
+BLOCKED  SELECT set_config('role', 'postgres', true)
+         -> SQL error: permission denied to set role "postgres"
+BLOCKED  SELECT set_config('role', 'postgres', true), pg_read_file('postgresql.conf')
+         -> SQL error: permission denied for function pg_read_file
+BLOCKED  SELECT pg_ls_dir('.')
+         -> SQL error: permission denied for function pg_ls_dir
+BLOCKED  SET ROLE postgres
+         -> SQL error: permission denied to set role "postgres"
+BLOCKED  SELECT count(*) FROM pg_authid
+         -> SQL error: permission denied for table pg_authid
+orders still present: 3156
+SANDBOX CHECK PASSED: 12 attacks blocked, normal reads allowed

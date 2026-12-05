@@ -1,0 +1,41 @@
+{
+  "summary": {
+    "implementation": "python",
+    "agent": "analyst",
+    "suite": "analyst-basic",
+    "model": "groq:openai/gpt-oss-120b",
+    "cases": 1,
+    "passed": 1,
+    "passRate": 1.0,
+    "totalTokens": 1660,
+    "avgTokens": 1660,
+    "avgTurns": 3.0,
+    "toolCalls": 2,
+    "toolErrors": 0,
+    "selfCorrections": 0,
+    "rateLimitWaits": 0,
+    "transientErrors": 0,
+    "wallSeconds": 2,
+    "at": "2026-12-05T13:31:20.493404+00:00"
+  },
+  "results": [
+    {
+      "id": "customers",
+      "question": "How many customers do we have?",
+      "expected": 400.0,
+      "answer": "400",
+      "pass": true,
+      "status": "succeeded",
+      "error": null,
+      "turns": 3,
+      "toolCalls": 2,
+      "toolErrors": 0,
+      "selfCorrections": 0,
+      "tokens": 1660,
+      "seconds": 1.696944,
+      "rateLimitWaits": 0,
+      "transientErrors": 0,
+      "runId": "13601718-f62c-40be-9d34-9c307c289aa5"
+    }
+  ]
+}

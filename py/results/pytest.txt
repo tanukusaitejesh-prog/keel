@@ -1,0 +1,40 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.4, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\saite\dev\keel-py\py\.venv\Scripts\python.exe
+rootdir: C:\Users\saite\dev\keel-py\py
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 26 items
+
+tests/test_counterfactual.py::test_runs_write_tools_but_leaves_nothing_behind_makes_no_external_call_and_asks_no_one PASSED
+tests/test_counterfactual.py::test_is_inherited_by_sub_agents PASSED
+tests/test_counterfactual.py::test_forking_a_live_run_neither_repeats_nor_undoes_its_real_effects PASSED
+tests/test_counterfactual.py::test_leaks_no_effect_when_the_worker_crashes_at_any_fault_point PASSED
+tests/test_counterfactual.py::test_gives_guidance_to_the_model_and_keeps_it_on_forks PASSED
+tests/test_runtime.py::test_runs_read_write_external_tools_pausing_for_approval_only_when_the_predicate_says_so PASSED
+tests/test_runtime.py::test_a_rejected_call_becomes_an_error_result_with_the_reviewers_note PASSED
+tests/test_runtime.py::test_returns_unknown_tools_invalid_json_and_schema_violations_to_the_model PASSED
+tests/test_runtime.py::test_enforces_turn_and_token_budgets PASSED
+tests/test_runtime.py::test_fans_out_sub_agents_in_parallel_sleeps_without_a_worker_and_resumes PASSED
+tests/test_runtime.py::test_a_failed_sub_agent_becomes_an_error_result_and_the_parent_carries_on PASSED
+tests/test_runtime.py::test_never_loses_a_wake_up_child_finishing_while_parent_checks_deterministic PASSED
+tests/test_runtime.py::test_never_loses_a_wake_up_when_sub_agents_finish_while_the_parent_checks_stress PASSED
+tests/test_runtime.py::test_a_batch_with_one_failed_task_reports_both_outcomes_and_is_not_an_error PASSED
+tests/test_runtime.py::test_stops_runaway_recursion_at_the_depth_limit PASSED
+tests/test_runtime.py::test_cancelling_a_parent_cancels_its_tree_and_a_worker_holding_a_child_stops_writing PASSED
+tests/test_runtime.py::test_forks_a_run_at_a_model_turn_reusing_recorded_results_without_rerunning_effects PASSED
+tests/test_runtime.py::test_parks_a_run_when_the_shared_token_bucket_is_empty_instead_of_holding_a_worker PASSED
+tests/test_runtime.py::test_drains_the_bucket_and_parks_on_a_provider_429_then_finishes PASSED
+tests/test_runtime.py::test_retries_transient_model_errors_with_backoff_then_gives_up_after_five PASSED
+tests/test_runtime.py::test_resamples_an_empty_completion_instead_of_accepting_it_as_the_answer PASSED
+tests/test_runtime.py::test_a_worker_that_lost_its_lease_cannot_write_anything PASSED
+tests/test_runtime.py::test_crashing_at_every_fault_point_of_a_multi_agent_workflow_ends_in_the_clean_run_state 
+crash sweep: 74 fault points, 10 kinds, 1 external retries, all identical to the clean run
+PASSED
+tests/test_runtime.py::test_many_workers_random_crashes_mixed_agents_every_run_finishes_writes_exactly_once 
+random crashes: 56
+PASSED
+tests/test_runtime.py::test_replays_a_log_into_a_conversation_and_finds_unanswered_calls PASSED
+tests/test_runtime.py::test_parses_groq_style_retry_headers PASSED
+
+============================= 26 passed in 50.99s =============================
