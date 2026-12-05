@@ -1,0 +1,10 @@
+{
+ "H1_delta_nDCG@10": 0.33475346840319253,
+ "H1_topics": 50,
+ "H1_p": 9.999000099990002e-05,
+ "H1_pass": true,
+ "H2_delta_excluded_share_paired": -0.0064935064935064905,
+ "H2_topics": 44,
+ "H2_p": 0.6178382161783822,
+ "H2_supported": false
+}

@@ -1,0 +1,6 @@
+sentence-transformers>=5.1
+bm25s>=0.3
+PyStemmer
+numpy
+requests
+pytest

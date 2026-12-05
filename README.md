@@ -2,7 +2,7 @@
 
 **A durable runtime for AI agents.** Define tools and agents in TypeScript; Keel runs them on PostgreSQL so that a worker can be killed at any moment and another one picks the run up without repeating a model call or a side effect. Agents can delegate to sub-agents in parallel, pause for human approval, share a rate limit across every worker, and be forked at any turn to replay them on a different model.
 
-**Stack:** TypeScript, Node.js, PostgreSQL, Fastify, React, Vite, Zod, OpenAI-compatible APIs (Groq) and the Claude API, Vitest, GitHub Actions.
+**Stack:** TypeScript, Node.js, PostgreSQL, Fastify, React, Vite, Zod, OpenAI-compatible APIs (Groq) and the Claude API, Vitest, GitHub Actions. Trial retrieval: Python, PyTorch, sentence-transformers, BM25.
 
 ```ts
 const runSql = defineTool({
@@ -62,6 +62,8 @@ A worker claims a run (`FOR UPDATE SKIP LOCKED`, with a lease renewed by a heart
 ## Example agents
 
 **`analyst`: SQL data analyst.** Answers business questions over a synthetic e-commerce database (400 customers, 3,156 orders, 5,021 line items). Business definitions live in the database as column comments, which the agent reads with `describe_schema`. Queries run in a sandbox with three independent guards: a read-only transaction, a separate login role with `SELECT`-only grants on one schema, and the extended query protocol (no multi-statement strings), plus a 5 s statement timeout. `scripts/sandbox-check.ts` throws 12 attacks at it in CI, among them `COMMIT; DROP ...`, privilege escalation via `set_config('role', ...)`, file reads and password-table access.
+
+**`trial_screener`: clinical-trial eligibility.** Reads one trial's criteria and decides whether a patient is eligible, excluded or not relevant; evaluated against NIST assessors on TREC Clinical Trials (see [Trial matching](#trial-matching-retrieval-benchmark-and-a-screening-agent)).
 
 **`researcher`: multi-agent Wikipedia research.** An orchestrator (gpt-oss-120b) splits a question into facts and delegates them to `wiki_researcher` sub-agents (gpt-oss-20b) that search and read Wikipedia and cite their sources; the orchestrator combines the findings and does the arithmetic.
 
@@ -178,6 +180,44 @@ What it does and doesn't show:
 - Both rejected lessons were correct. Most event questions need deduplication and account filtering
   together, and lessons are gated one at a time, so a lesson that only helps in combination is missed.
 
+## Trial matching: retrieval benchmark and a screening agent
+
+Given a patient note, find the clinical trials the patient could enrol in, then let an agent check eligibility criterion by criterion. Data: TREC Clinical Trials 2021 (75 patient notes, used for development) and 2022 (50 notes, the held-out test, run once). Every trial in a topic's ranking is graded by NIST assessors as eligible, excluded (has the condition but an exclusion applies) or not relevant. The design, metrics, test-set comparisons and selection rule were committed in [`retrieval/PREREG.md`](retrieval/PREREG.md) before any model was run; one amendment, dated and committed before the test run, is explained there.
+
+The ranking universe is the judged pool of each year (26,162 trials for 2021, 26,585 for 2022), not the full 375,000-trial snapshot, so absolute scores are not comparable with TREC leaderboards. Comparisons between methods are fair: they all rank the same pool.
+
+**Pipeline** (`retrieval/trialmatch/`, Python): BM25 (`bm25s`); dense retrieval with `bge-small-en-v1.5` over whole trials, 200-word passages, or passages with the exclusion criteria scored separately; reciprocal-rank fusion; an age and sex filter (regex on the note, checked by hand on all 125 notes); `gpt-oss-20b` rewriting the note as a short query of enrollable conditions; and cross-encoder re-ranking of the top 30 with `bge-reranker-base` or `MedCPT-Cross-Encoder`. 36 configurations were scored on 2021; the best by nDCG@10 was frozen ([`results/frozen.json`](retrieval/results/frozen.json)) and committed before 2022 was touched.
+
+**Held-out result (TREC CT 2022, 50 topics):**
+
+| Pipeline | nDCG@10 | P@10 | MRR | Recall@100 | Excluded share of top 10 | ms/query |
+|---|---:|---:|---:|---:|---:|---:|
+| BM25 on the note (baseline) | 0.281 | 0.212 | 0.418 | 0.199 | 0.452 | 2 |
+| Dense passages | 0.424 | 0.342 | 0.536 | 0.294 | 0.396 | 29 |
+| Dense, exclusion passages ignored | 0.429 | 0.352 | 0.542 | 0.321 | 0.344 | 35 |
+| **Frozen: LLM query, BM25 + dense fusion, age/sex filter, MedCPT re-rank** | **0.615** | **0.560** | **0.713** | **0.491** | **0.217** | 344 |
+
+- **H1 (primary) passed:** +0.335 nDCG@10 over BM25 (pre-registered bar: +0.03), paired randomisation test p < 0.0001. On 2021 the same pipeline scored 0.535 against BM25's 0.346, so the gain held on unseen patients.
+- **What did the work, from the 2021 grid:** rewriting the note with an LLM (BM25 0.346 to 0.427), the age/sex filter (+0.016 to +0.043 on every working first stage), and a domain re-ranker (MedCPT 0.535 vs bge-reranker 0.513 on the same top 30). Latency is warm median per query on an RTX 3050 laptop GPU and excludes the LLM rewrite (median 1.0 s on Groq).
+- **H2 (secondary) not supported:** scoring exclusion criteria separately did not lower the share of excluded trials in the top 10 (paired difference -0.006 over 44 topics, p = 0.62).
+- **A bug the pre-registration caught:** the pre-registered criteria-aware score (inclusion similarity minus lambda times exclusion similarity) treats a trial with no exclusion text as having similarity 0, which hands the 5.6% of trials without exclusion text a bonus over all others. At any lambda > 0, 99.9-100% of the top 10 were such trials and nDCG@10 fell from 0.428 to 0.189. The selection rule still chose lambda = 0, so the test was run as written. A corrected penalty (only exclusion text that matches the patient better than the trial's own description counts) is reported as exploratory in [`results/explore_results.md`](retrieval/results/explore_results.md): it lands within 0.002 nDCG of ignoring exclusion text altogether.
+- **Reporting fixes before the write-up:** the first test report averaged excluded share over different topic sets (it is undefined for topics with no judged trial in the top 10), showing -0.052 instead of the paired -0.006, and its latency included building the 2022 index inside the first query. Both are fixed in `report_test`; the rankings were not re-run.
+
+### `trial_screener`: an eligibility agent evaluated against the assessors
+
+Even the frozen pipeline's top 10 is not a shortlist: of 649 judged trials in its 2021 top 10s, 187 (29%) were trials the patient is **excluded** from. `server/src/agents/trials.ts` defines a Keel agent with one tool, `read_trial` (title, conditions, age and sex limits, inclusion and exclusion criteria), that must quote the decisive criterion and answer eligible, excluded or not relevant. `npm run eval:screening -w server` runs it on (note, trial) pairs sampled from the frozen pipeline's 2021 top 10, 10 per gold label, and scores against the NIST grades.
+
+| Agent prompt | Model | Cases | Accuracy | Not relevant recall | Excluded recall | Eligible recall | Tokens per case |
+|---|---|---|---:|---:|---:|---:|---:|
+| v1 | gpt-oss-120b | first 30 | 19/30 | 3/10 | 7/10 | 9/10 | 1,676 |
+| v1 | gpt-oss-20b | first 30 | 19/30 | 2/10 | 8/10 | 9/10 | 1,668 |
+| v1 | gpt-oss-120b | held-out 30 | 16/30 | 1/10 | 8/10 | 7/10 | 1,567 |
+| **v2** | gpt-oss-120b | held-out 30 | **19/30** | **3/10** | 7/10 | **9/10** | 1,713 |
+
+- **Model comparison:** on the first 30 cases the 20b model matched the 120b model exactly (19/30), at the same token count.
+- **Error analysis to a new agent flow:** v1 called 5 of 10 "not relevant" trials "excluded": it stopped at the first exclusion criterion the patient matched (for example, hepatitis B in the exclusion list of a trial for a different disease) without checking that the trial studies the patient's condition. v2 makes relevance an explicit first step. It was written from the first 30 cases, then compared with v1 on 30 new cases from topics not used before (committed before either ran). v2 got 5 cases right that v1 missed and missed 2 that v1 got right: 19/30 vs 16/30, exact McNemar p = 0.45. The direction is the intended one, but 30 cases cannot show it is real; the next step is a larger held-out set.
+- Runs go through Keel's shared rate limiter, so the whole eval fits Groq's free tier (8,000 tokens per minute); the per-case seconds in the result files are mostly time parked by the limiter.
+
 ## Running it
 
 Requires Node.js 22+ and PostgreSQL 14+ (`docker compose up -d` starts one).
@@ -192,3 +232,12 @@ npm run web                   # http://localhost:5174
 ```
 
 `npm test` runs the test suite against `TEST_DATABASE_URL`. `npm run lab -w server` repeats the learning experiment.
+
+Trial retrieval (Python 3.12, a CUDA GPU helps but is optional): download the TREC CT 2021/2022 topics, qrels and the 2021 trial snapshot from [trec-cds.org](https://www.trec-cds.org/), point `TRIALS_DATA` at them, then
+
+```bash
+cd retrieval && pip install -r requirements.txt
+python -m trialmatch.run dev        # 2021 grid, writes results/frozen.json
+python -m trialmatch.run test       # frozen pipelines on 2022, once
+python -m trialmatch.screening export && npm run eval:screening -w server
+```

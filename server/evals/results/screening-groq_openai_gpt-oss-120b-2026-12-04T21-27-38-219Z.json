@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "agent": "trial_screener",
+    "model": "groq:openai/gpt-oss-120b",
+    "cases": 2,
+    "correct": 2,
+    "accuracy": 1,
+    "unparsed": 0,
+    "totalTokens": 3111,
+    "avgTokens": 1556,
+    "avgSeconds": 0.9,
+    "rateLimitWaits": 0,
+    "wallSeconds": 2,
+    "at": "2026-12-04T21:27:38.219Z"
+  },
+  "results": [
+    {
+      "id": "46-NCT00517231",
+      "topic": "46",
+      "nct": "NCT00517231",
+      "gold": 2,
+      "predicted": 2,
+      "correct": true,
+      "answer": "“diagnosis of Mycobacterium tuberculosis infection” – patient has confirmed pulmonary TB with positive sputum culture.  \nHe is 30 years old (within 18‑80) and has no other granulomatous or neoplastic disease noted.  \nAnswer: eligible",
+      "status": "succeeded",
+      "error": null,
+      "turns": 2,
+      "toolCalls": 1,
+      "tokens": 1495,
+      "seconds": 0.845,
+      "rateLimitWaits": 0,
+      "runId": "46a520e2-7f81-4719-b489-b35faf23bc5b"
+    },
+    {
+      "id": "48-NCT03129321",
+      "topic": "48",
+      "nct": "NCT03129321",
+      "gold": 2,
+      "predicted": 2,
+      "correct": true,
+      "answer": "\"Inclusion: Clinical diagnosis of tinea pedis with lesions localized to the interdigital spaces… confirmed by a positive KOH wet mount preparation.\"  \nThe patient is a 41‑year‑old male with confirmed interdigital tinea pedis by KOH and meets age criteria; no exclusion conditions are noted.  \nAnswer: eligible",
+      "status": "succeeded",
+      "error": null,
+      "turns": 2,
+      "toolCalls": 1,
+      "tokens": 1616,
+      "seconds": 0.899,
+      "rateLimitWaits": 0,
+      "runId": "7c336863-828f-4585-81c3-f9ab8bd5f167"
+    }
+  ]
+}

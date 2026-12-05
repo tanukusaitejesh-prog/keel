@@ -1,0 +1,6 @@
+{
+ "llm:rrf(bm25+dense_crit@0.0)+filter+rerank=medcpt(llm)": 344.4402999957674,
+ "note:bm25": 2.1996499999659136,
+ "note:dense_pass": 29.38850000646198,
+ "note:dense_crit@0.0": 34.83950000372715
+}
