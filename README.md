@@ -218,6 +218,41 @@ Even the frozen pipeline's top 10 is not a shortlist: of 649 judged trials in it
 - **Error analysis to a new agent flow:** v1 called 5 of 10 "not relevant" trials "excluded": it stopped at the first exclusion criterion the patient matched (for example, hepatitis B in the exclusion list of a trial for a different disease) without checking that the trial studies the patient's condition. v2 makes relevance an explicit first step. It was written from the first 30 cases, then compared with v1 on 30 new cases from topics not used before (committed before either ran). v2 got 5 cases right that v1 missed and missed 2 that v1 got right: 19/30 vs 16/30, exact McNemar p = 0.45. The direction is the intended one, but 30 cases cannot show it is real; the next step is a larger held-out set.
 - Runs go through Keel's shared rate limiter, so the whole eval fits Groq's free tier (8,000 tokens per minute); the per-case seconds in the result files are mostly time parked by the limiter.
 
+## Python implementation
+
+[`py/`](py/) is a second implementation of the runtime in Python (asyncio, psycopg 3, pydantic, httpx). It is a port of `server/src/core`: the same SQL, the same fault points and the same `schema.sql`, and it stores the step log in the same JSON format. The two are meant to share one database, but resuming a run from the other implementation has not been tested.
+
+**Ported:** claiming with `FOR UPDATE SKIP LOCKED` under a heartbeat-renewed lease; `lease_token` fencing before every write; one transaction per step; crash recovery by replaying recorded model turns; the four tool effects (read re-runs, write runs exactly once in a savepoint, external logs its intent and reuses `runId:callId`, agent fans out child runs); human approval; depth limit, failure propagation, cancelling the whole tree and the lost-wake-up fix; retries with backoff, empty-completion resampling, turn and token budgets; the shared token bucket with parking on 429; `fork` and counterfactual mode; an OpenAI-compatible adapter (Groq); and the `analyst` agent with its seed data and SQL sandbox.
+
+**Not ported:** the Fastify API and live updates, the React dashboard, the Claude adapter, Keel Lab's blame, critique and gate loop, the `researcher` and `trial_screener` agents, the outbox dispatcher and a worker command-line entry point. CI still runs only the TypeScript suite.
+
+**Results** (Windows 11, Python 3.12, PostgreSQL 18; 2026-12-05). All numbers were measured on the Python implementation; files are in [`py/results/`](py/results/) and [`py/evals/results/`](py/evals/results/).
+
+- **Test suite (26 tests, pytest, real Postgres):** the 21 tests of `runtime.test.ts` and the 5 counterfactual-mode tests of `lab.test.ts`, ported one for one. The crash sweep counted **74 fault points** in the multi-agent workflow, crashed the worker at each one in turn, and every final state (runs, step logs, ledger writes, remote calls) was identical to the clean run. The deterministic lost-wake-up test fails when the parent-row lock is removed (the parent stays `waiting` forever) and passes with it; the 40-parent stress test also passes.
+- **Chaos test with real processes** (`python scripts/chaos.py`): worker processes are killed with `Popen.kill()` (TerminateProcess on Windows, SIGKILL on Linux) every 500 ms during 100 top-level runs, half of them fanning out to 3 sub-agents:
+
+| | Run 1 | Run 2 |
+|---|---|---|
+| Agent runs (incl. sub-agents) | 250 | 250 |
+| Worker processes killed | 35 | 34 |
+| Runs recovered after their worker died | 60 | 54 |
+| Write-tool side effects (expected 300) | 300 | 300 |
+| External calls / deliveries | 50 / 50 | 50 / 50 |
+| Gaps in any step log | 0 | 0 |
+
+  No kill landed inside an external call in these two runs, so neither shows a retry; the crash sweep covers that path (one external call was retried with the same idempotency key).
+- **SQL sandbox:** 12 of 12 escape attempts blocked (`python scripts/sandbox_check.py`). psycopg sends a query without parameters over the simple protocol, which accepts `COMMIT; DROP ...`; the Python tool prepares every query so it goes through the extended protocol, as the TypeScript tool does.
+- **Seed data:** the Python seed produces the same shop database as the TypeScript seed; every table's rows have the same md5 (`python scripts/compare_shop.py`).
+- **Analyst on Groq (gpt-oss-120b), basic suite, 15 questions × 2 runs: 30 / 30**, 1,842 tokens and 3.0 turns per question on average in both runs, no tool errors. A one-question smoke run before them is kept as `smoke-*.json` and not counted.
+
+```bash
+cd py && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"   # .venv/bin on Linux
+createdb keel_py_test && pytest                                          # KEEL_PY_TEST_DATABASE_URL to override
+python scripts/chaos.py --runs 100 --workers 4 --kill-every 500
+DATABASE_URL=postgres://.../keel_py python scripts/seed.py && python scripts/sandbox_check.py
+GROQ_TPM=8000 python evals/run_analyst.py analyst-basic                   # reads GROQ_API_KEY from .env
+```
+
 ## Running it
 
 Requires Node.js 22+ and PostgreSQL 14+ (`docker compose up -d` starts one).
