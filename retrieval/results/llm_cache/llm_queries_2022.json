@@ -1,0 +1,1224 @@
+{
+ "1": {
+  "age": 19,
+  "sex": "male",
+  "conditions": [
+   "hypogonadotropic hypogonadism",
+   "delayed puberty",
+   "low testosterone",
+   "small testes",
+   "anosmia",
+   "low GnRH"
+  ],
+  "query": "hypogonadotropic hypogonadism with delayed puberty and anosmia",
+  "_seconds": 0.9957381999993231,
+  "_usage": {
+   "queue_time": 0.365634046,
+   "prompt_tokens": 317,
+   "prompt_time": 0.01941977,
+   "completion_tokens": 222,
+   "completion_time": 0.237845919,
+   "total_tokens": 539,
+   "total_time": 0.257265689,
+   "completion_tokens_details": {
+    "reasoning_tokens": 158
+   }
+  }
+ },
+ "2": {
+  "age": 32,
+  "sex": "female",
+  "conditions": [
+   "ectopic pregnancy",
+   "vaginal spotting",
+   "abnormal \u03b2-hCG rise",
+   "thin endometrium",
+   "no gestational sac",
+   "multiple partners"
+  ],
+  "query": "ectopic pregnancy with vaginal spotting and abnormal \u03b2-hCG rise",
+  "_seconds": 1.2473041000048397,
+  "_usage": {
+   "queue_time": 0.373796472,
+   "prompt_tokens": 324,
+   "prompt_time": 0.092185464,
+   "completion_tokens": 435,
+   "completion_time": 0.45443069,
+   "total_tokens": 759,
+   "total_time": 0.546616154,
+   "completion_tokens_details": {
+    "reasoning_tokens": 370
+   }
+  }
+ },
+ "3": {
+  "age": 51,
+  "sex": "male",
+  "conditions": [
+   "hemochromatosis",
+   "fatigue",
+   "sexual dysfunction",
+   "hyperpigmentation"
+  ],
+  "query": "hemochromatosis with fatigue and sexual dysfunction",
+  "_seconds": 0.9051057000033325,
+  "_usage": {
+   "queue_time": 0.367997687,
+   "prompt_tokens": 319,
+   "prompt_time": 0.016727681,
+   "completion_tokens": 223,
+   "completion_time": 0.231809134,
+   "total_tokens": 542,
+   "total_time": 0.248536815,
+   "completion_tokens_details": {
+    "reasoning_tokens": 173
+   }
+  }
+ },
+ "4": {
+  "age": 66,
+  "sex": "female",
+  "conditions": [
+   "osteoarthritis of hands",
+   "osteoarthritis of knees",
+   "hypertension",
+   "hypercholesteremia"
+  ],
+  "query": "hand and knee osteoarthritis with hypertension and hypercholesterolemia",
+  "_seconds": 1.1344431000034092,
+  "_usage": {
+   "queue_time": 0.284693408,
+   "prompt_tokens": 342,
+   "prompt_time": 0.017897901,
+   "completion_tokens": 480,
+   "completion_time": 0.525098567,
+   "total_tokens": 822,
+   "total_time": 0.542996468,
+   "completion_tokens_details": {
+    "reasoning_tokens": 423
+   }
+  }
+ },
+ "5": {
+  "age": 23,
+  "sex": "male",
+  "conditions": [
+   "exertional syncope",
+   "hypertrophic cardiomyopathy",
+   "family history of sudden cardiac death",
+   "asymmetric septal hypertrophy",
+   "harsh systolic murmur",
+   "light-headedness during physical activity"
+  ],
+  "query": "exertional syncope hypertrophic cardiomyopathy family history sudden cardiac death",
+  "_seconds": 0.893399299995508,
+  "_usage": {
+   "queue_time": 0.367776072,
+   "prompt_tokens": 331,
+   "prompt_time": 0.021254394,
+   "completion_tokens": 199,
+   "completion_time": 0.209424801,
+   "total_tokens": 530,
+   "total_time": 0.230679195,
+   "completion_tokens_details": {
+    "reasoning_tokens": 119
+   }
+  }
+ },
+ "6": {
+  "age": 61,
+  "sex": "male",
+  "conditions": [
+   "malignant pleural mesothelioma",
+   "pleural effusion",
+   "smoking history",
+   "hypertension",
+   "hypercholesteremia",
+   "peptic ulcer disease"
+  ],
+  "query": "malignant pleural mesothelioma with pleural effusion and smoking history",
+  "_seconds": 0.786533500009682,
+  "_usage": {
+   "queue_time": 0.157258698,
+   "prompt_tokens": 333,
+   "prompt_time": 0.017270306,
+   "completion_tokens": 307,
+   "completion_time": 0.312087339,
+   "total_tokens": 640,
+   "total_time": 0.329357645,
+   "completion_tokens_details": {
+    "reasoning_tokens": 238
+   }
+  }
+ },
+ "7": {
+  "age": 3,
+  "sex": "female",
+  "conditions": [
+   "achondroplasia",
+   "short stature"
+  ],
+  "query": "achondroplasia short stature",
+  "_seconds": 1.4013487000047462,
+  "_usage": {
+   "queue_time": 0.366871714,
+   "prompt_tokens": 323,
+   "prompt_time": 0.016964985,
+   "completion_tokens": 663,
+   "completion_time": 0.706531328,
+   "total_tokens": 986,
+   "total_time": 0.723496313,
+   "completion_tokens_details": {
+    "reasoning_tokens": 627
+   }
+  }
+ },
+ "8": {
+  "age": 7,
+  "sex": "male",
+  "conditions": [
+   "Hirschsprung disease",
+   "chronic constipation",
+   "abdominal distension",
+   "failure to pass stool",
+   "rectal stenosis",
+   "aganglionosis"
+  ],
+  "query": "Hirschsprung disease with chronic constipation",
+  "_seconds": 0.8896621999883791,
+  "_usage": {
+   "queue_time": 0.366475951,
+   "prompt_tokens": 334,
+   "prompt_time": 0.020179217,
+   "completion_tokens": 210,
+   "completion_time": 0.217750479,
+   "total_tokens": 544,
+   "total_time": 0.237929696,
+   "completion_tokens_details": {
+    "reasoning_tokens": 147
+   }
+  }
+ },
+ "9": {
+  "age": 67,
+  "sex": "female",
+  "conditions": [
+   "Zenker's diverticulum",
+   "dysphagia",
+   "choking",
+   "cough",
+   "hypertension",
+   "dyslipidemia"
+  ],
+  "query": "Zenker's diverticulum with dysphagia, choking, and cough",
+  "_seconds": 1.009841300008702,
+  "_usage": {
+   "queue_time": 0.282509141,
+   "prompt_tokens": 327,
+   "prompt_time": 0.017511606,
+   "completion_tokens": 325,
+   "completion_time": 0.34346963,
+   "total_tokens": 652,
+   "total_time": 0.360981236,
+   "completion_tokens_details": {
+    "reasoning_tokens": 261
+   }
+  }
+ },
+ "10": {
+  "age": 19,
+  "sex": "female",
+  "conditions": [
+   "ganglion cyst",
+   "dorsal wrist mass",
+   "nontender mass",
+   "transilluminating mass",
+   "left wrist swelling"
+  ],
+  "query": "ganglion cyst left wrist dorsal nontender transilluminating mass",
+  "_seconds": 0.7673533999914071,
+  "_usage": {
+   "queue_time": 0.157071875,
+   "prompt_tokens": 303,
+   "prompt_time": 0.01825035,
+   "completion_tokens": 247,
+   "completion_time": 0.274893111,
+   "total_tokens": 550,
+   "total_time": 0.293143461,
+   "completion_tokens_details": {
+    "reasoning_tokens": 184
+   }
+  }
+ },
+ "11": {
+  "age": 63,
+  "sex": "male",
+  "conditions": [
+   "diffuse-type gastric adenocarcinoma",
+   "signet ring cell carcinoma",
+   "epigastric discomfort",
+   "weight loss",
+   "gastric lesion"
+  ],
+  "query": "diffuse-type gastric adenocarcinoma signet ring cells with epigastric discomfort and weight loss",
+  "_seconds": 1.4856915999989724,
+  "_usage": {
+   "queue_time": 0.24385876,
+   "prompt_tokens": 291,
+   "prompt_time": 0.015482662,
+   "completion_tokens": 828,
+   "completion_time": 0.907586073,
+   "total_tokens": 1119,
+   "total_time": 0.923068735,
+   "completion_tokens_details": {
+    "reasoning_tokens": 755
+   }
+  }
+ },
+ "12": {
+  "age": 47,
+  "sex": "male",
+  "conditions": [
+   "asbestosis",
+   "pulmonary fibrosis",
+   "pleural effusion",
+   "chronic cough",
+   "dyspnea",
+   "hypertension"
+  ],
+  "query": "asbestosis with pulmonary fibrosis and pleural effusion",
+  "_seconds": 1.0796203999925638,
+  "_usage": {
+   "queue_time": 0.203765744,
+   "prompt_tokens": 349,
+   "prompt_time": 0.236867835,
+   "completion_tokens": 311,
+   "completion_time": 0.338996758,
+   "total_tokens": 660,
+   "total_time": 0.575864593,
+   "completion_tokens_details": {
+    "reasoning_tokens": 252
+   }
+  }
+ },
+ "13": {
+  "age": 24,
+  "sex": "male",
+  "conditions": [
+   "infertility",
+   "Klinefelter syndrome",
+   "gynecomastia",
+   "tall stature",
+   "testicular dysfunction",
+   "hypogonadism"
+  ],
+  "query": "infertility in Klinefelter syndrome with gynecomastia",
+  "_seconds": 1.2581105999997817,
+  "_usage": {
+   "queue_time": 0.403601347,
+   "prompt_tokens": 303,
+   "prompt_time": 0.192944317,
+   "completion_tokens": 335,
+   "completion_time": 0.362608547,
+   "total_tokens": 638,
+   "total_time": 0.555552864,
+   "completion_tokens_details": {
+    "reasoning_tokens": 269
+   }
+  }
+ },
+ "14": {
+  "age": 39,
+  "sex": "male",
+  "conditions": [
+   "gout",
+   "acute gout flare",
+   "hyperuricemia",
+   "first metatarsophalangeal joint involvement",
+   "allopurinol therapy",
+   "family history of gout"
+  ],
+  "query": "gout acute gout flare first metatarsophalangeal joint hyperuricemia",
+  "_seconds": 1.1025646000052802,
+  "_usage": {
+   "queue_time": 0.367087379,
+   "prompt_tokens": 347,
+   "prompt_time": 0.032194529,
+   "completion_tokens": 378,
+   "completion_time": 0.400141518,
+   "total_tokens": 725,
+   "total_time": 0.432336047,
+   "completion_tokens_details": {
+    "reasoning_tokens": 302
+   }
+  }
+ },
+ "15": {
+  "age": 8,
+  "sex": "male",
+  "conditions": [
+   "Duchenne muscular dystrophy",
+   "muscular dystrophy"
+  ],
+  "query": "Duchenne muscular dystrophy with calf muscle hypertrophy and lower extremity weakness",
+  "_seconds": 1.1119760000001406,
+  "_usage": {
+   "queue_time": 0.367791326,
+   "prompt_tokens": 300,
+   "prompt_time": 0.016071553,
+   "completion_tokens": 393,
+   "completion_time": 0.410615225,
+   "total_tokens": 693,
+   "total_time": 0.426686778,
+   "completion_tokens_details": {
+    "reasoning_tokens": 341
+   }
+  }
+ },
+ "16": {
+  "age": 39,
+  "sex": "female",
+  "conditions": [
+   "sarcoidosis",
+   "arthralgia",
+   "cutaneous sarcoid nodules",
+   "hepatomegaly",
+   "hilar lymphadenopathy"
+  ],
+  "query": "sarcoidosis with arthralgia and cutaneous nodules",
+  "_seconds": 0.9078351000061957,
+  "_usage": {
+   "queue_time": 0.2837325,
+   "prompt_tokens": 338,
+   "prompt_time": 0.021224289,
+   "completion_tokens": 279,
+   "completion_time": 0.317568203,
+   "total_tokens": 617,
+   "total_time": 0.338792492,
+   "completion_tokens_details": {
+    "reasoning_tokens": 216
+   }
+  }
+ },
+ "17": {
+  "age": 67,
+  "sex": "male",
+  "conditions": [
+   "night blindness",
+   "retinitis pigmentosa",
+   "visual acuity loss",
+   "loss of red reflex",
+   "blurry vision"
+  ],
+  "query": "night blindness AND retinitis pigmentosa AND visual acuity loss",
+  "_seconds": 1.0249017000023741,
+  "_usage": {
+   "queue_time": 0.320588539,
+   "prompt_tokens": 304,
+   "prompt_time": 0.02270236,
+   "completion_tokens": 339,
+   "completion_time": 0.362996556,
+   "total_tokens": 643,
+   "total_time": 0.385698916,
+   "completion_tokens_details": {
+    "reasoning_tokens": 281
+   }
+  }
+ },
+ "18": {
+  "age": 2,
+  "sex": "male",
+  "conditions": [
+   "atopic dermatitis",
+   "eczema"
+  ],
+  "query": "atopic dermatitis in 2-year-old male with intermittent itchy rash",
+  "_seconds": 1.1118055000115419,
+  "_usage": {
+   "queue_time": 0.367887718,
+   "prompt_tokens": 319,
+   "prompt_time": 0.029361611,
+   "completion_tokens": 296,
+   "completion_time": 0.3137754,
+   "total_tokens": 615,
+   "total_time": 0.343137011,
+   "completion_tokens_details": {
+    "reasoning_tokens": 252
+   }
+  }
+ },
+ "19": {
+  "age": 7,
+  "sex": "female",
+  "conditions": [
+   "anaphylaxis",
+   "urticaria",
+   "hypotension",
+   "bronchospasm",
+   "rash",
+   "wheezing"
+  ],
+  "query": "anaphylaxis with urticaria and bronchospasm",
+  "_seconds": 1.1229175999906147,
+  "_usage": {
+   "queue_time": 0.653889149,
+   "prompt_tokens": 307,
+   "prompt_time": 0.018664049,
+   "completion_tokens": 189,
+   "completion_time": 0.193426096,
+   "total_tokens": 496,
+   "total_time": 0.212090145,
+   "completion_tokens_details": {
+    "reasoning_tokens": 131
+   }
+  }
+ },
+ "20": {
+  "age": 49,
+  "sex": "male",
+  "conditions": [
+   "inguinal hernia",
+   "mild dyslipidemia"
+  ],
+  "query": "inguinal hernia with mild dyslipidemia",
+  "_seconds": 0.8507667999947444,
+  "_usage": {
+   "queue_time": 0.365201643,
+   "prompt_tokens": 302,
+   "prompt_time": 0.021825765,
+   "completion_tokens": 184,
+   "completion_time": 0.192543648,
+   "total_tokens": 486,
+   "total_time": 0.214369413,
+   "completion_tokens_details": {
+    "reasoning_tokens": 138
+   }
+  }
+ },
+ "21": {
+  "age": 47,
+  "sex": "male",
+  "conditions": [
+   "Amyotrophic lateral sclerosis",
+   "Upper limb weakness",
+   "Gait ataxia",
+   "Hyperreflexia",
+   "Extensor plantar responses"
+  ],
+  "query": "Amyotrophic lateral sclerosis with upper limb weakness and gait ataxia",
+  "_seconds": 1.182892199998605,
+  "_usage": {
+   "queue_time": 0.286080297,
+   "prompt_tokens": 316,
+   "prompt_time": 0.019325644,
+   "completion_tokens": 581,
+   "completion_time": 0.615130537,
+   "total_tokens": 897,
+   "total_time": 0.634456181,
+   "completion_tokens_details": {
+    "reasoning_tokens": 518
+   }
+  }
+ },
+ "22": {
+  "age": 15,
+  "sex": "male",
+  "conditions": [
+   "Fragile X syndrome",
+   "Intellectual disability",
+   "Learning disability"
+  ],
+  "query": "Fragile X syndrome with intellectual disability and learning disability",
+  "_seconds": 0.7027057000086643,
+  "_usage": {
+   "queue_time": 0.154506067,
+   "prompt_tokens": 507,
+   "prompt_time": 0.025944153,
+   "completion_tokens": 229,
+   "completion_time": 0.243550788,
+   "total_tokens": 736,
+   "total_time": 0.269494941,
+   "completion_tokens_details": {
+    "reasoning_tokens": 183
+   }
+  }
+ },
+ "23": {
+  "age": 40,
+  "sex": "female",
+  "conditions": [
+   "Sjogren syndrome",
+   "dry eye disease",
+   "xerostomia",
+   "arthralgia",
+   "ocular surface disease",
+   "inflammatory arthritis"
+  ],
+  "query": "Sjogren syndrome with dry eye disease and xerostomia",
+  "_seconds": 1.2038042999920435,
+  "_usage": {
+   "queue_time": 0.367975254,
+   "prompt_tokens": 338,
+   "prompt_time": 0.137893821,
+   "completion_tokens": 387,
+   "completion_time": 0.436420044,
+   "total_tokens": 725,
+   "total_time": 0.574313865,
+   "completion_tokens_details": {
+    "reasoning_tokens": 326
+   }
+  }
+ },
+ "24": {
+  "age": 4,
+  "sex": "male",
+  "conditions": [
+   "oculocutaneous albinism",
+   "iris transillumination",
+   "foveal hypoplasia",
+   "optic nerve hypoplasia",
+   "white hair"
+  ],
+  "query": "oculocutaneous albinism with iris transillumination, foveal hypoplasia, optic nerve hypoplasia, white hair",
+  "_seconds": 0.9807195000030333,
+  "_usage": {
+   "queue_time": 0.365651523,
+   "prompt_tokens": 293,
+   "prompt_time": 0.015394795,
+   "completion_tokens": 307,
+   "completion_time": 0.334023937,
+   "total_tokens": 600,
+   "total_time": 0.349418732,
+   "completion_tokens_details": {
+    "reasoning_tokens": 224
+   }
+  }
+ },
+ "25": {
+  "age": 50,
+  "sex": "female",
+  "conditions": [
+   "cholesteatoma",
+   "conductive hearing loss",
+   "otitis media with perforation",
+   "diabetes mellitus",
+   "obesity",
+   "hyperlipidemia"
+  ],
+  "query": "cholesteatoma conductive hearing loss diabetes",
+  "_seconds": 0.8572238999913679,
+  "_usage": {
+   "queue_time": 0.288622694,
+   "prompt_tokens": 308,
+   "prompt_time": 0.020617747,
+   "completion_tokens": 268,
+   "completion_time": 0.287649437,
+   "total_tokens": 576,
+   "total_time": 0.308267184,
+   "completion_tokens_details": {
+    "reasoning_tokens": 207
+   }
+  }
+ },
+ "26": {
+  "age": 33,
+  "sex": "female",
+  "conditions": [
+   "Addison disease",
+   "Hashimoto disease"
+  ],
+  "query": "Addison disease with Hashimoto disease",
+  "_seconds": 0.9821042999974452,
+  "_usage": {
+   "queue_time": 0.366153887,
+   "prompt_tokens": 323,
+   "prompt_time": 0.021069081,
+   "completion_tokens": 292,
+   "completion_time": 0.32607786,
+   "total_tokens": 615,
+   "total_time": 0.347146941,
+   "completion_tokens_details": {
+    "reasoning_tokens": 253
+   }
+  }
+ },
+ "27": {
+  "age": 31,
+  "sex": "female",
+  "conditions": [
+   "Lyme disease"
+  ],
+  "query": "Lyme disease",
+  "_seconds": 1.0122140000021318,
+  "_usage": {
+   "queue_time": 0.365586404,
+   "prompt_tokens": 304,
+   "prompt_time": 0.018642864,
+   "completion_tokens": 353,
+   "completion_time": 0.364363869,
+   "total_tokens": 657,
+   "total_time": 0.383006733,
+   "completion_tokens_details": {
+    "reasoning_tokens": 322
+   }
+  }
+ },
+ "28": {
+  "age": 23,
+  "sex": "female",
+  "conditions": [
+   "von Willebrand disease",
+   "epistaxis",
+   "menorrhagia",
+   "gum bleeding",
+   "prolonged bleeding time",
+   "prolonged PTT"
+  ],
+  "query": "von Willebrand disease epistaxis menorrhagia",
+  "_seconds": 1.0447434999950929,
+  "_usage": {
+   "queue_time": 0.365233989,
+   "prompt_tokens": 334,
+   "prompt_time": 0.01843105,
+   "completion_tokens": 384,
+   "completion_time": 0.398878234,
+   "total_tokens": 718,
+   "total_time": 0.417309284,
+   "completion_tokens_details": {
+    "reasoning_tokens": 320
+   }
+  }
+ },
+ "29": {
+  "age": 57,
+  "sex": "male",
+  "conditions": [
+   "Cauda Equina syndrome",
+   "constipation",
+   "lower back pain",
+   "radicular leg pain"
+  ],
+  "query": "Cauda Equina syndrome with constipation and lower back pain",
+  "_seconds": 0.9574544000060996,
+  "_usage": {
+   "queue_time": 0.438652329,
+   "prompt_tokens": 342,
+   "prompt_time": 0.040307016,
+   "completion_tokens": 211,
+   "completion_time": 0.21798362,
+   "total_tokens": 553,
+   "total_time": 0.258290636,
+   "completion_tokens_details": {
+    "reasoning_tokens": 158
+   }
+  }
+ },
+ "30": {
+  "age": 47,
+  "sex": "female",
+  "conditions": [
+   "Baker's cyst",
+   "osteoarthritis",
+   "knee effusion",
+   "popliteal fossa swelling",
+   "calf swelling",
+   "pain on knee flexion"
+  ],
+  "query": "Baker's cyst osteoarthritis knee effusion calf swelling",
+  "_seconds": 0.8394860999978846,
+  "_usage": {
+   "queue_time": 0.365773553,
+   "prompt_tokens": 334,
+   "prompt_time": 0.020303075,
+   "completion_tokens": 173,
+   "completion_time": 0.179341461,
+   "total_tokens": 507,
+   "total_time": 0.199644536,
+   "completion_tokens_details": {
+    "reasoning_tokens": 107
+   }
+  }
+ },
+ "31": {
+  "age": 25,
+  "sex": "female",
+  "conditions": [
+   "narcolepsy",
+   "excessive daytime sleepiness",
+   "hypnagogic hallucinations",
+   "cataplexy",
+   "sleep onset REM periods"
+  ],
+  "query": "narcolepsy type 1 with cataplexy and hypnagogic hallucinations",
+  "_seconds": 1.0049464000039734,
+  "_usage": {
+   "queue_time": 0.367407736,
+   "prompt_tokens": 309,
+   "prompt_time": 0.019122334,
+   "completion_tokens": 346,
+   "completion_time": 0.362688013,
+   "total_tokens": 655,
+   "total_time": 0.381810347,
+   "completion_tokens_details": {
+    "reasoning_tokens": 276
+   }
+  }
+ },
+ "32": {
+  "age": 30,
+  "sex": "male",
+  "conditions": [
+   "azoospermia",
+   "bilateral absence of vas deferens",
+   "cystic fibrosis",
+   "recurrent pneumonia",
+   "chronic productive cough",
+   "clubbing"
+  ],
+  "query": "azoospermia cystic fibrosis bilateral absence of vas deferens",
+  "_seconds": 0.8441807000053814,
+  "_usage": {
+   "queue_time": 0.367667921,
+   "prompt_tokens": 350,
+   "prompt_time": 0.018478828,
+   "completion_tokens": 193,
+   "completion_time": 0.200375666,
+   "total_tokens": 543,
+   "total_time": 0.218854494,
+   "completion_tokens_details": {
+    "reasoning_tokens": 126
+   }
+  }
+ },
+ "33": {
+  "age": 20,
+  "sex": "male",
+  "conditions": [
+   "Marfan syndrome"
+  ],
+  "query": "Marfan syndrome",
+  "_seconds": 0.9852962000004482,
+  "_usage": {
+   "queue_time": 0.366128787,
+   "prompt_tokens": 312,
+   "prompt_time": 0.018726972,
+   "completion_tokens": 308,
+   "completion_time": 0.317001709,
+   "total_tokens": 620,
+   "total_time": 0.335728681,
+   "completion_tokens_details": {
+    "reasoning_tokens": 277
+   }
+  }
+ },
+ "34": {
+  "age": 17,
+  "sex": "male",
+  "conditions": [
+   "lateral epicondylitis"
+  ],
+  "query": "lateral epicondylitis in adolescent male tennis player",
+  "_seconds": 1.1881000000139466,
+  "_usage": {
+   "queue_time": 0.375061058,
+   "prompt_tokens": 344,
+   "prompt_time": 0.03041714,
+   "completion_tokens": 463,
+   "completion_time": 0.514747728,
+   "total_tokens": 807,
+   "total_time": 0.545164868,
+   "completion_tokens_details": {
+    "reasoning_tokens": 421
+   }
+  }
+ },
+ "35": {
+  "age": 43,
+  "sex": "female",
+  "conditions": [
+   "adenomyosis",
+   "dysmenorrhea",
+   "uterine enlargement"
+  ],
+  "query": "adenomyosis dysmenorrhea uterine enlargement",
+  "_seconds": 0.8663851999881444,
+  "_usage": {
+   "queue_time": 0.156965215,
+   "prompt_tokens": 318,
+   "prompt_time": 0.016655939,
+   "completion_tokens": 398,
+   "completion_time": 0.420077331,
+   "total_tokens": 716,
+   "total_time": 0.43673327,
+   "completion_tokens_details": {
+    "reasoning_tokens": 350
+   }
+  }
+ },
+ "36": {
+  "age": 47,
+  "sex": "female",
+  "conditions": [
+   "dizziness",
+   "tinnitus",
+   "sensorineural hearing loss",
+   "hypothyroidism",
+   "low vitamin D",
+   "menopause"
+  ],
+  "query": "dizziness with tinnitus and sensorineural hearing loss",
+  "_seconds": 0.6741738999990048,
+  "_usage": {
+   "queue_time": 0.154420589,
+   "prompt_tokens": 324,
+   "prompt_time": 0.01713708,
+   "completion_tokens": 220,
+   "completion_time": 0.235602584,
+   "total_tokens": 544,
+   "total_time": 0.252739664,
+   "completion_tokens_details": {
+    "reasoning_tokens": 163
+   }
+  }
+ },
+ "37": {
+  "age": 47,
+  "sex": "male",
+  "conditions": [
+   "Cushing syndrome",
+   "hypertension",
+   "type 2 diabetes mellitus",
+   "proximal muscle weakness",
+   "obesity"
+  ],
+  "query": "Cushing syndrome with hypertension and type 2 diabetes mellitus",
+  "_seconds": 1.2126235000032466,
+  "_usage": {
+   "queue_time": 0.373297164,
+   "prompt_tokens": 340,
+   "prompt_time": 0.125936766,
+   "completion_tokens": 434,
+   "completion_time": 0.450792413,
+   "total_tokens": 774,
+   "total_time": 0.576729179,
+   "completion_tokens_details": {
+    "reasoning_tokens": 378
+   }
+  }
+ },
+ "38": {
+  "age": 60,
+  "sex": "male",
+  "conditions": [
+   "essential tremor"
+  ],
+  "query": "essential tremor with alcohol use",
+  "_seconds": 1.0812248000002,
+  "_usage": {
+   "queue_time": 0.368308368,
+   "prompt_tokens": 311,
+   "prompt_time": 0.01652982,
+   "completion_tokens": 394,
+   "completion_time": 0.411858425,
+   "total_tokens": 705,
+   "total_time": 0.428388245,
+   "completion_tokens_details": {
+    "reasoning_tokens": 360
+   }
+  }
+ },
+ "39": {
+  "age": 55,
+  "sex": "female",
+  "conditions": [
+   "osteoporosis",
+   "vertebral compression fracture",
+   "back pain"
+  ],
+  "query": "Osteoporosis with vertebral compression fracture and back pain",
+  "_seconds": 0.8850534999946831,
+  "_usage": {
+   "queue_time": 0.155092676,
+   "prompt_tokens": 341,
+   "prompt_time": 0.136548454,
+   "completion_tokens": 303,
+   "completion_time": 0.317246377,
+   "total_tokens": 644,
+   "total_time": 0.453794831,
+   "completion_tokens_details": {
+    "reasoning_tokens": 257
+   }
+  }
+ },
+ "40": {
+  "age": 23,
+  "sex": "female",
+  "conditions": [
+   "von Willebrand disease",
+   "heavy menstrual bleeding",
+   "prolonged post\u2011extraction bleeding",
+   "mild bruising",
+   "family history of bleeding"
+  ],
+  "query": "von Willebrand disease with heavy menstrual bleeding and prolonged post\u2011extraction bleeding",
+  "_seconds": 1.061220500007039,
+  "_usage": {
+   "queue_time": 0.368203869,
+   "prompt_tokens": 324,
+   "prompt_time": 0.01702906,
+   "completion_tokens": 404,
+   "completion_time": 0.416096213,
+   "total_tokens": 728,
+   "total_time": 0.433125273,
+   "completion_tokens_details": {
+    "reasoning_tokens": 337
+   }
+  }
+ },
+ "41": {
+  "age": 61,
+  "sex": "male",
+  "conditions": [
+   "giant cell arteritis",
+   "polymyalgia rheumatica",
+   "jaw claudication",
+   "transient vision loss",
+   "fatigue",
+   "hip muscle aches"
+  ],
+  "query": "giant cell arteritis with polymyalgia rheumatica and jaw claudication",
+  "_seconds": 0.7559703000006266,
+  "_usage": {
+   "queue_time": 0.242331797,
+   "prompt_tokens": 335,
+   "prompt_time": 0.021200082,
+   "completion_tokens": 206,
+   "completion_time": 0.226245689,
+   "total_tokens": 541,
+   "total_time": 0.247445771,
+   "completion_tokens_details": {
+    "reasoning_tokens": 135
+   }
+  }
+ },
+ "42": {
+  "age": 9,
+  "sex": "female",
+  "conditions": [
+   "Turner syndrome",
+   "short stature",
+   "overweight",
+   "webbed neck",
+   "low-set ears",
+   "high arched palate"
+  ],
+  "query": "Turner syndrome short stature overweight webbed neck",
+  "_seconds": 1.102000599988969,
+  "_usage": {
+   "queue_time": 0.368211366,
+   "prompt_tokens": 289,
+   "prompt_time": 0.015487692,
+   "completion_tokens": 420,
+   "completion_time": 0.439460069,
+   "total_tokens": 709,
+   "total_time": 0.454947761,
+   "completion_tokens_details": {
+    "reasoning_tokens": 364
+   }
+  }
+ },
+ "43": {
+  "age": 27,
+  "sex": "female",
+  "conditions": [
+   "psoriasis",
+   "oral ulcers",
+   "skin rash",
+   "hyperkeratosis",
+   "mononuclear dermal infiltration",
+   "sawtooth rete ridges"
+  ],
+  "query": "psoriasis with oral ulcers and skin rash",
+  "_seconds": 1.1990878999931738,
+  "_usage": {
+   "queue_time": 0.367949333,
+   "prompt_tokens": 361,
+   "prompt_time": 0.019235847,
+   "completion_tokens": 497,
+   "completion_time": 0.5260436,
+   "total_tokens": 858,
+   "total_time": 0.545279447,
+   "completion_tokens_details": {
+    "reasoning_tokens": 436
+   }
+  }
+ },
+ "44": {
+  "age": 48,
+  "sex": "male",
+  "conditions": [
+   "gastroesophageal reflux disease",
+   "hiatal hernia",
+   "obesity"
+  ],
+  "query": "gastroesophageal reflux disease with hiatal hernia and obesity",
+  "_seconds": 0.6788817000051495,
+  "_usage": {
+   "queue_time": 0.155398555,
+   "prompt_tokens": 309,
+   "prompt_time": 0.01648348,
+   "completion_tokens": 242,
+   "completion_time": 0.251924272,
+   "total_tokens": 551,
+   "total_time": 0.268407752,
+   "completion_tokens_details": {
+    "reasoning_tokens": 190
+   }
+  }
+ },
+ "45": {
+  "age": 15,
+  "sex": "male",
+  "conditions": [
+   "Down syndrome"
+  ],
+  "query": "Down syndrome infant 15 weeks",
+  "_seconds": 0.9696291000000201,
+  "_usage": {
+   "queue_time": 0.366820031,
+   "prompt_tokens": 275,
+   "prompt_time": 0.015541959,
+   "completion_tokens": 297,
+   "completion_time": 0.303229326,
+   "total_tokens": 572,
+   "total_time": 0.318771285,
+   "completion_tokens_details": {
+    "reasoning_tokens": 264
+   }
+  }
+ },
+ "46": {
+  "age": 38,
+  "sex": "male",
+  "conditions": [
+   "COVID-19",
+   "cough",
+   "fever",
+   "myalgia",
+   "fatigue",
+   "body ache"
+  ],
+  "query": "COVID-19 with cough, fever, myalgia, fatigue, body ache",
+  "_seconds": 0.8845901000022423,
+  "_usage": {
+   "queue_time": 0.364718406,
+   "prompt_tokens": 298,
+   "prompt_time": 0.015771494,
+   "completion_tokens": 220,
+   "completion_time": 0.222373356,
+   "total_tokens": 518,
+   "total_time": 0.23814485,
+   "completion_tokens_details": {
+    "reasoning_tokens": 162
+   }
+  }
+ },
+ "47": {
+  "age": 41,
+  "sex": "female",
+  "conditions": [
+   "Rosacea",
+   "Facial telangiectasia",
+   "Sun-induced erythema",
+   "Papules and pustules"
+  ],
+  "query": "Rosacea with facial telangiectasia and sun-induced erythema",
+  "_seconds": 0.9737658000085503,
+  "_usage": {
+   "queue_time": 0.152196925,
+   "prompt_tokens": 334,
+   "prompt_time": 0.01772054,
+   "completion_tokens": 345,
+   "completion_time": 0.359881653,
+   "total_tokens": 679,
+   "total_time": 0.377602193,
+   "completion_tokens_details": {
+    "reasoning_tokens": 285
+   }
+  }
+ },
+ "48": {
+  "age": 20,
+  "sex": "male",
+  "conditions": [
+   "post-extraction bleeding",
+   "Hemophilia A",
+   "moderate FVIII deficiency",
+   "lipoma"
+  ],
+  "query": "post-extraction bleeding in patient with Hemophilia A and moderate FVIII deficiency",
+  "_seconds": 0.9102840999985347,
+  "_usage": {
+   "queue_time": 0.315924792,
+   "prompt_tokens": 307,
+   "prompt_time": 0.023850187,
+   "completion_tokens": 281,
+   "completion_time": 0.303433029,
+   "total_tokens": 588,
+   "total_time": 0.327283216,
+   "completion_tokens_details": {
+    "reasoning_tokens": 222
+   }
+  }
+ },
+ "49": {
+  "age": 50,
+  "sex": "female",
+  "conditions": [
+   "proximal muscle weakness",
+   "dysphagia",
+   "skin rash",
+   "Gottron papules",
+   "dermatomyositis",
+   "antisynthetase syndrome"
+  ],
+  "query": "Dermatomyositis with proximal muscle weakness, dysphagia, and skin rash",
+  "_seconds": 1.322819699998945,
+  "_usage": {
+   "queue_time": 0.317027834,
+   "prompt_tokens": 342,
+   "prompt_time": 0.021588895,
+   "completion_tokens": 674,
+   "completion_time": 0.703026089,
+   "total_tokens": 1016,
+   "total_time": 0.724614984,
+   "completion_tokens_details": {
+    "reasoning_tokens": 604
+   }
+  }
+ },
+ "50": {
+  "age": 70,
+  "sex": "male",
+  "conditions": [
+   "Alzheimer's disease",
+   "hypertension",
+   "hyperlipidemia",
+   "type 2 diabetes mellitus"
+  ],
+  "query": "Alzheimer's disease with hypertension, hyperlipidemia, and type 2 diabetes mellitus",
+  "_seconds": 1.054918000008911,
+  "_usage": {
+   "queue_time": 0.317459779,
+   "prompt_tokens": 327,
+   "prompt_time": 0.015953401,
+   "completion_tokens": 428,
+   "completion_time": 0.463586289,
+   "total_tokens": 755,
+   "total_time": 0.47953969,
+   "completion_tokens_details": {
+    "reasoning_tokens": 367
+   }
+  }
+ }
+}
