@@ -1,0 +1,42 @@
+{
+  "runs": 100,
+  "singleAgentRuns": 50,
+  "multiAgentRuns": 50,
+  "subAgentRuns": 150,
+  "statuses": [
+    {
+      "agent": "boss",
+      "status": "succeeded",
+      "n": 50
+    },
+    {
+      "agent": "helper",
+      "status": "succeeded",
+      "n": 150
+    },
+    {
+      "agent": "ledger",
+      "status": "succeeded",
+      "n": 50
+    }
+  ],
+  "seconds": 18,
+  "workerProcessesKilled": 34,
+  "workerProcessesStarted": 38,
+  "runsRecoveredAfterCrash": 54,
+  "totalRecoveries": 65,
+  "steps": 1100,
+  "toolCalls": 500,
+  "ledgerRows": 300,
+  "expectedLedgerRows": 300,
+  "externalCalls": 50,
+  "externalDeliveries": 50,
+  "externalAttempts": 50,
+  "checks": {
+    "every run succeeded": true,
+    "write tools ran exactly once": true,
+    "one idempotency key per external call": true,
+    "no gaps in any step log": true
+  }
+}
+CHAOS TEST PASSED
