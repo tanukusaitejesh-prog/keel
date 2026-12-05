@@ -93,3 +93,36 @@ criteria.
   explore`). It penalises only exclusion text that matches the patient better than the
   trial's own description. Its lambda is chosen on 2021, it is run once on 2022 next to
   the frozen pipelines, and it is kept out of `results.json` so it cannot become Final.
+
+**Amendment 2 (2026-12-05, after the single 2022 run).** Per-topic error analysis of
+the saved 2022 runs showed the LLM query rewrite causing most of the large losses: it
+named diagnoses the note does not state (topics 17, 43; 28 was plausible but the
+assessors judged those trials not relevant) and padded the query with background
+conditions (hypertension on topic 4, fatigue on topic 3).
+
+- **Exploratory only:** a second prompt, `llm_sym`, that names a diagnosis only when the
+  note states it, otherwise describes symptoms, signs and findings, and leaves out
+  background conditions (`python -m trialmatch.run rewrite`). It is run on 2021 only,
+  inside the frozen Final pipeline, and written to `results/dev/rewrite.json` so it
+  cannot become Final.
+- It is not run on 2022: the idea came from looking at 2022 failures, so 2022 cannot
+  give it an unbiased score. The 2022 result stays 0.615 as judged.
+- 2021 notes state the main diagnosis more often than 2022 notes (the frozen rewrite's
+  first condition appears verbatim in 42/75 2021 notes vs 18/50 in 2022), so 2021 is a
+  weaker test of the "no guessing" rule than of the "no side conditions" rule.
+
+*Result (2021 dev, run 2026-12-05, 69,990 Groq tokens):* the full Final pipeline with
+`llm_sym` scores nDCG@10 0.426 vs 0.535 with the frozen rewrite (paired difference
+-0.109, p = 0.004; better on 29 topics, worse on 44). Almost all of the loss is on the 42
+topics whose note states the diagnosis (-0.192): in 22 of them the new query dropped
+the stated diagnosis and described symptoms instead. On the other 33 topics the change
+is -0.004. `llm_sym` is not adopted.
+
+*Third version, `llm_dx` (2021 dev, 2026-12-05, 81,251 Groq tokens):* keep diagnoses the
+note states, do not infer ones it does not, drop unrelated history. Full pipeline
+nDCG@10 0.535, the same as the frozen rewrite (paired difference -0.000, p = 0.999;
+better on 38 topics, worse on 37). The model still dropped or buried the stated
+diagnosis in 7 of 42 notes (Wilson disease on topic 55: 1.00 -> 0.00), and still named an
+unstated diagnosis on some others (haemolytic uraemic syndrome on topic 32, major
+depressive disorder on topic 70), which were among its largest gains. No version beat
+the frozen rewrite on dev; neither is adopted, and the prompt was not tuned further.

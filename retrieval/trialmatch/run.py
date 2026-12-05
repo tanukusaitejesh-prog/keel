@@ -2,6 +2,7 @@
 
   python -m trialmatch.run dev    # 2021: full grid, writes results/dev/* and results/frozen.json
   python -m trialmatch.run test   # 2022: only the pipelines fixed in PREREG.md + frozen.json
+  python -m trialmatch.run rewrite [llm_sym|llm_dx]  # 2021 only: amendment 2 query rewrites (exploratory)
 """
 from __future__ import annotations
 
@@ -53,6 +54,14 @@ class Year:
         self.llm_meta = llm
         self._bm25 = self._dense = {}
         self._bm25, self._dense, self._rr = None, {}, {}
+
+    def add_query(self, variant: str) -> None:
+        """Add another LLM rewrite as a query type (e.g. "llm_sym"), from its own cache."""
+        from .llm import extract
+
+        out = extract(self.notes, self.year, variant)
+        self.queries[variant] = {q: (out[q].get("query") or "; ".join(out[q].get("conditions", [])))
+                                 for q in self.notes}
 
     def bm25(self):
         if self._bm25 is None:
@@ -193,6 +202,50 @@ def dev() -> None:
     print("\n".join(md))
 
 
+REWRITES = ("llm_sym", "llm_dx")  # amendment 2: symptom-only (v2), then keep-stated-diagnoses (v3)
+
+
+def rewrite(variant: str = "llm_sym") -> None:
+    """Amendment 2 (exploratory): the frozen Final pipeline with another query rewrite.
+
+    2021 only: this was motivated by 2022 failures, so 2022 cannot judge it. Written to
+    results/dev/rewrite.json so it can never be picked as Final."""
+    if variant not in REWRITES:
+        raise ValueError(f"unknown rewrite {variant!r}; one of {REWRITES}")
+    Y = Year(2021)
+    Y.add_query(variant)
+    out = ROOT / "results" / "dev"
+    rf = out / "rewrite.json"
+    results = json.loads(rf.read_text()) if rf.exists() else {}
+    final = json.loads((ROOT / "results" / "frozen.json").read_text())["final"]
+    stages = [{k: v for k, v in final.items() if k not in ("rerank", "rerank_query")},
+              {"query": final["query"], "first": final["dense"], "lam": final["lam"], "filter": final["filter"]},
+              final]
+
+    def as_variant(spec: dict, v: str) -> dict:
+        return {**spec, "query": v, **({"rerank_query": v} if spec.get("rerank") else {})}
+
+    for spec in stages:  # first stage, then fusion, then the full pipeline: shows where it changes
+        score(Y, as_variant(spec, variant), out, results, "rewrite.json")
+    main = json.loads((out / "results.json").read_text())
+    shown = {**{name_of(sp): main[name_of(sp)] for sp in stages + [dict(query="note", first="bm25", filter=False)]},
+             **results}
+    old = main[name_of(final)]["per_topic"]["nDCG@10"]
+    md = ["# Exploratory: query rewrites (PREREG amendment 2), 2021 dev only", "",
+          table(shown, "note:bm25"), ""]
+    for v in REWRITES:
+        name = name_of(as_variant(final, v))
+        if name not in results:
+            continue
+        new = results[name]["per_topic"]["nDCG@10"]
+        d, n = paired_delta(new, old)
+        md.append(f"- Full pipeline, {v} vs frozen llm: mean paired difference {d:+.3f} nDCG@10 over {n} topics, "
+                  f"randomisation p = {randomization_test(new, old):.4f}; "
+                  f"better on {sum(new[q] > old[q] for q in old)}, worse on {sum(new[q] < old[q] for q in old)}.")
+    (out / "rewrite_results.md").write_text("\n".join(md), encoding="utf-8")
+    print("\n".join(md))
+
+
 def test() -> None:
     frozen = json.loads((ROOT / "results" / "frozen.json").read_text())
     Y = Year(2022)
@@ -308,4 +361,4 @@ def explore() -> None:
 
 if __name__ == "__main__":
     load_env()
-    {"dev": dev, "test": test, "explore": explore, "latency": latency}[sys.argv[1]]()
+    {"dev": dev, "test": test, "explore": explore, "latency": latency, "rewrite": rewrite}[sys.argv[1]](*sys.argv[2:])
