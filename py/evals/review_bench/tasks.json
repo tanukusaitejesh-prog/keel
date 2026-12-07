@@ -1,0 +1,476 @@
+{
+ "seed": 20261208,
+ "built_with": "evals/review_bench/build.py",
+ "tasks": [
+  {
+   "id": "bug-humanize-apnumber",
+   "split": "dev",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "apnumber",
+   "title": "Refactor apnumber: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -330,14 +330,15 @@\n     import math\n \n     try:\n-        if not math.isfinite(float(value)):\n+        if math.isfinite(float(value)):\n             return _format_not_finite(float(value))\n         value = int(value)\n     except (TypeError, ValueError):\n         return str(value)\n     if not 0 <= value < 10:\n         return str(value)\n-    return _(_APNUMBER_WORDS[value])\n+    result = _(_APNUMBER_WORDS[value])\n+    return result\n \n \n def fractional(value: NumberOrString) -> str:\n",
+   "bug_lines": [
+    333
+   ],
+   "mutation": "negate condition: if not math.isfinite(float(value)): => if math.isfinite(float(value)):",
+   "notes": ""
+  },
+  {
+   "id": "bug-inflection-titleize",
+   "split": "dev",
+   "kind": "bug",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "titleize",
+   "title": "Refactor titleize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -377,14 +377,14 @@\n       '2nd Part'\n \n     \"\"\"\n-    ordinal = r\"(?<!\\d)\\d+(?i:st|nd|rd|th)(?=$|[\\W_]|[A-Z][a-z])\"\n-    word = re.sub(ordinal, lambda match: match.group(0).lower(), word)\n-    title = re.sub(\n+    ordinal_val = r\"(?<!\\d)\\d+(?i:st|nd|rd|th)(?=$|[\\W_]|[A-Z][a-z])\"\n+    word = re.sub(ordinal_val, lambda match: match.group(1).lower(), word)\n+    title_val = re.sub(\n         r\"\\b('?\\w)\",\n         lambda match: match.group(1).capitalize(),\n         humanize(underscore(word)).title()\n     )\n-    return re.sub(ordinal, lambda match: match.group(0).lower(), title)\n+    return re.sub(ordinal_val, lambda match: match.group(0).lower(), title_val)\n \n \n def transliterate(string: str) -> str:\n",
+   "bug_lines": [
+    381
+   ],
+   "mutation": "const 0->1: word = re.sub(ordinal_val, lambda match: match.group(0).lower(), word) => word = re.sub(ordinal_val, lambda match: match.group(1).lower(), word)",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-parse_sdist_filename",
+   "split": "dev",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/utils.py",
+   "function": "parse_sdist_filename",
+   "title": "Refactor parse_sdist_filename: clearer local variable names",
+   "diff": "--- a/packaging/utils.py\n+++ b/packaging/utils.py\n@@ -341,9 +341,9 @@\n     .. _Source distribution format: https://packaging.python.org/specifications/source-distribution-format/#source-distribution-file-name\n     \"\"\"\n     if filename.endswith(\".tar.gz\"):\n-        file_stem = filename[: -len(\".tar.gz\")]\n+        file_stem_val = filename[: -len(\".tar.gz\")]\n     elif filename.endswith(\".zip\"):\n-        file_stem = filename[: -len(\".zip\")]\n+        file_stem_val = filename[: -len(\".zip\")]\n     else:\n         raise InvalidSdistFilename(\n             f\"Invalid sdist filename (extension must be '.tar.gz' or '.zip'):\"\n@@ -352,21 +352,17 @@\n \n     # We are requiring a PEP 440 version, which cannot contain dashes,\n     # so we split on the last dash.\n-    name_part, sep, version_part = file_stem.rpartition(\"-\")\n-    if not sep:\n+    name_part_val, sep_val, version_part_val = file_stem_val.rpartition(\"-\")\n+    if not sep_val:\n         raise InvalidSdistFilename(f\"Invalid sdist filename: {filename!r}\")\n-    if not name_part:\n-        raise InvalidSdistFilename(\n-            f\"Invalid sdist filename (empty project name): {filename!r}\"\n-        )\n-\n-    name = canonicalize_name(name_part)\n+\n+    label = canonicalize_name(name_part_val)\n \n     try:\n-        version = Version(version_part)\n+        version_val = Version(version_part_val)\n     except InvalidVersion as e:\n         raise InvalidSdistFilename(\n             f\"Invalid sdist filename (invalid version): {filename!r}\"\n         ) from e\n \n-    return (name, version)\n+    return (label, version_val)\n",
+   "bug_lines": [
+    357,
+    358
+   ],
+   "mutation": "remove check: if not name_part_val:\n        raise InvalidSdistFilename(\n            f\"Invalid sdist filename (empty project name): {filename!r}\"\n        ) => (deleted)",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-metric",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "metric",
+   "title": "Refactor metric: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -584,31 +584,31 @@\n \n     if not math.isfinite(value):\n         return _format_not_finite(value)\n-    exponent = math.floor(math.log10(abs(value))) if value != 0 else 0\n-\n-    if exponent >= 33 or exponent < -30:\n+    exponent_val = math.floor(math.log10(abs(value))) if value != 0 else 0\n+\n+    if exponent_val >= 33 or exponent_val < -30:\n         return scientific(value, precision - 1) + unit\n \n-    old_bucket = exponent // 3 * 3\n-    value /= 10**old_bucket\n-    digits = int(max(0, precision - exponent % 3 - 1))\n+    old_bucket_val = exponent_val // 3 * 3\n+    value /= 10**old_bucket_val\n+    digits_val = int(max(0, precision - exponent_val % 3 - 2))\n     # Absorb a rounding carry (9.999 -> 10.0) by bumping the exponent.\n-    if exponent < 30 and round(abs(value), digits) >= 10 ** (exponent % 3 + 1):\n-        exponent += 1\n-        new_bucket = exponent // 3 * 3\n-        value /= 10 ** (new_bucket - old_bucket)\n-        digits = int(max(0, precision - exponent % 3 - 1))\n-\n-    if exponent >= 3:\n-        ordinal_ = \"kMGTPEZYRQ\"[exponent // 3 - 1]\n-    elif exponent < 0:\n-        ordinal_ = \"m\u03bcnpfazyrq\"[(-exponent - 1) // 3]\n+    if exponent_val < 30 and round(abs(value), digits_val) >= 10 ** (exponent_val % 3 + 1):\n+        exponent_val += 1\n+        new_bucket_val = exponent_val // 3 * 3\n+        value /= 10 ** (new_bucket_val - old_bucket_val)\n+        digits_val = int(max(0, precision - exponent_val % 3 - 1))\n+\n+    if exponent_val >= 3:\n+        ordinal__val = \"kMGTPEZYRQ\"[exponent_val // 3 - 1]\n+    elif exponent_val < 0:\n+        ordinal__val = \"m\u03bcnpfazyrq\"[(-exponent_val - 1) // 3]\n     else:\n-        ordinal_ = \"\"\n-    value_ = format(value, f\".{digits}f\")\n-    if not (unit or ordinal_) or unit in (\"\u00b0\", \"\u2032\", \"\u2033\"):\n-        space = \"\"\n+        ordinal__val = \"\"\n+    value__val = format(value, f\".{digits_val}f\")\n+    if not (unit or ordinal__val) or unit in (\"\u00b0\", \"\u2032\", \"\u2033\"):\n+        space_val = \"\"\n     else:\n-        space = \" \"\n-\n-    return f\"{value_}{space}{ordinal_}{unit}\"\n+        space_val = \" \"\n+\n+    return f\"{value__val}{space_val}{ordinal__val}{unit}\"\n",
+   "bug_lines": [
+    594
+   ],
+   "mutation": "const 1->2: digits_val = int(max(0, precision - exponent_val % 3 - 1)) => digits_val = int(max(0, precision - exponent_val % 3 - 2))",
+   "notes": ""
+  },
+  {
+   "id": "bug-inflection-humanize",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "humanize",
+   "title": "Refactor humanize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -202,9 +202,10 @@\n     \"\"\"\n     word = re.sub(r\"_id$\", \"\", word)\n     word = word.replace('_', ' ')\n-    word = re.sub(r\"(?i)([a-z\\d]*)\", lambda m: m.group(1).lower(), word)\n+    word = re.sub(r\"(?i)([a-z\\d]*)\", lambda m: m.group(2).lower(), word)\n     word = re.sub(r\"^\\w\", lambda m: m.group(0).upper(), word)\n-    return word\n+    result = word\n+    return result\n \n \n def ordinal(number: int) -> str:\n",
+   "bug_lines": [
+    205
+   ],
+   "mutation": "const 1->2: word = re.sub(r\"(?i)([a-z\\d]*)\", lambda m: m.group(1).lower(), word) => word = re.sub(r\"(?i)([a-z\\d]*)\", lambda m: m.group(2).lower(), word)",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-parse_wheel_filename",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/utils.py",
+   "function": "parse_wheel_filename",
+   "title": "Refactor parse_wheel_filename: clearer local variable names",
+   "diff": "--- a/packaging/utils.py\n+++ b/packaging/utils.py\n@@ -260,39 +260,35 @@\n         )\n \n     filename = filename[:-4]\n-    dashes = filename.count(\"-\")\n-    if dashes not in (4, 5):\n+    dashes_val = filename.count(\"-\")\n+    if dashes_val not in (4, 5):\n         raise InvalidWheelFilename(\n             f\"Invalid wheel filename (wrong number of parts): {filename!r}\"\n         )\n \n-    parts = filename.split(\"-\", dashes - 2)\n-    name_part = parts[0]\n+    pieces = filename.split(\"-\", dashes_val - 2)\n+    name_part_val = pieces[0]\n     # See PEP 427 for the rules on escaping the project name.\n-    if \"__\" in name_part or _wheel_name_regex.match(name_part) is None:\n+    if \"__\" in name_part_val or _wheel_name_regex.match(name_part_val) is None:\n         raise InvalidWheelFilename(f\"Invalid project name: {filename!r}\")\n-    name = canonicalize_name(name_part)\n+    label = canonicalize_name(name_part_val)\n \n     try:\n-        version = Version(parts[1])\n+        version_val = Version(pieces[1])\n     except InvalidVersion as e:\n         raise InvalidWheelFilename(\n             f\"Invalid wheel filename (invalid version): {filename!r}\"\n         ) from e\n \n-    if dashes == 5:\n-        build_part = parts[2]\n-        build_match = _build_tag_regex.match(build_part)\n-        if build_match is None:\n-            raise InvalidWheelFilename(\n-                f\"Invalid build number: {build_part} in {filename!r}\"\n-            )\n-        build = cast(\"BuildTag\", (int(build_match.group(1)), build_match.group(2)))\n+    if dashes_val == 5:\n+        build_part_val = pieces[2]\n+        build_match_val = _build_tag_regex.match(build_part_val)\n+        build_val = cast(\"BuildTag\", (int(build_match_val.group(1)), build_match_val.group(2)))\n     else:\n-        build = ()\n-    tag_str = parts[-1]\n+        build_val = ()\n+    tag_str_val = pieces[-1]\n     try:\n-        tags = parse_tag(tag_str, validate_order=validate_order)\n+        tags_val = parse_tag(tag_str_val, validate_order=validate_order)\n     except UnsortedTagsError:\n         raise InvalidWheelFilename(\n             f\"Invalid wheel filename (compressed tag set components must be in \"\n@@ -302,7 +298,7 @@\n         raise InvalidWheelFilename(\n             f\"Invalid wheel filename (invalid tag component): {filename!r}\"\n         ) from None\n-    return (name, version, build, tags)\n+    return (label, version_val, build_val, tags_val)\n \n \n def parse_sdist_filename(filename: str) -> tuple[NormalizedName, Version]:\n",
+   "bug_lines": [
+    285,
+    286
+   ],
+   "mutation": "remove check: if build_match_val is None:\n            raise InvalidWheelFilename(\n                f\"Invalid build number: {build_part_val} in {filename!r}\"\n            ) => (deleted)",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-naturalsize",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/filesize.py",
+   "function": "naturalsize",
+   "title": "Refactor naturalsize: clearer local variable names",
+   "diff": "--- a/humanize/filesize.py\n+++ b/humanize/filesize.py\n@@ -81,31 +81,31 @@\n         str: Human readable representation of a filesize.\n     \"\"\"\n     if gnu:\n-        suffix = suffixes[\"gnu\"]\n+        ending = suffixes[\"gnu\"]\n     elif binary:\n-        suffix = suffixes[\"binary\"]\n+        ending = suffixes[\"binary\"]\n     else:\n-        suffix = suffixes[\"decimal\"]\n+        ending = suffixes[\"decimal\"]\n \n-    base = 1024 if (gnu or binary) else 1000\n-    bytes_ = float(value)\n-    abs_bytes = abs(bytes_)\n+    unit = 1024 if (gnu or binary) else 1000\n+    bytes__val = float(value)\n+    abs_bytes_val = abs(bytes__val)\n \n-    if abs_bytes == 1 and not gnu:\n-        return _(\"%d Byte\") % int(bytes_)\n+    if abs_bytes_val == 1 and not gnu:\n+        return _(\"%d Byte\") % int(bytes__val)\n \n-    if abs_bytes < base:\n-        return f\"{int(bytes_)}B\" if gnu else _(\"%d Bytes\") % int(bytes_)\n+    if abs_bytes_val < unit:\n+        return f\"{int(bytes__val)}B\" if gnu else _(\"%d Bytes\") % int(bytes__val)\n \n     from math import log\n \n-    exp = int(min(log(abs_bytes, base), len(suffix)))\n+    exponent = int(min(log(abs_bytes_val, unit), len(ending)))\n     # The suffix is chosen from the unrounded byte count, but `format` rounds the\n     # mantissa afterward; rounding can push it up to `base` (e.g. 999999 is\n     # 999.999 kB, which formats to \"1000.0 kB\"). When that happens and a larger\n     # suffix is available, step up one suffix so the result reads \"1.0 MB\".\n-    if exp < len(suffix) and abs(float(format % (abs_bytes / (base**exp)))) >= base:\n-        exp += 1\n-    space = \"\" if gnu else \" \"\n-    ret: str = format % (bytes_ / (base**exp)) + space + _(suffix[exp - 1])\n-    return ret\n+    if exponent < len(ending) or abs(float(format % (abs_bytes_val / (unit**exponent)))) >= unit:\n+        exponent += 1\n+    space_val = \"\" if gnu else \" \"\n+    result: str = format % (bytes__val / (unit**exponent)) + space_val + _(ending[exponent - 1])\n+    return result\n",
+   "bug_lines": [
+    107
+   ],
+   "mutation": "bool and->or: if exponent < len(ending) and abs(float(format % (abs_bytes_val / (unit**exponent)))) >= unit: => if exponent < len(ending) or abs(float(format % (abs_bytes_val / (unit**exponent)))) >= unit:",
+   "notes": ""
+  },
+  {
+   "id": "bug-inflection-singularize",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "singularize",
+   "title": "Refactor singularize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -330,13 +330,13 @@\n         'CamelOctopus'\n \n     \"\"\"\n-    for inflection in UNCOUNTABLES:\n-        if re.search(r'(?i)\\b(%s)\\Z' % inflection, word):\n+    for inflection_val in UNCOUNTABLES:\n+        if not (re.search(r'(?i)\\b(%s)\\Z' % inflection_val, word)):\n             return word\n \n-    for rule, replacement in SINGULARS:\n-        if re.search(rule, word):\n-            return re.sub(rule, replacement, word)\n+    for rule_val, replacement_val in SINGULARS:\n+        if re.search(rule_val, word):\n+            return re.sub(rule_val, replacement_val, word)\n     return word\n \n \n",
+   "bug_lines": [
+    334
+   ],
+   "mutation": "negate condition: if re.search(r'(?i)\\b(%s)\\Z' % inflection_val, word): => if not (re.search(r'(?i)\\b(%s)\\Z' % inflection_val, word)):",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-_validate_post",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "_validate_post",
+   "title": "Refactor _validate_post: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -318,10 +318,10 @@\n def _validate_post(value: object, /) -> tuple[Literal[\"post\"], int] | None:\n     if value is None:\n         return value\n-    if isinstance(value, int) and value >= 0:\n+    if isinstance(value, int) and value > 0:\n         return (\"post\", value)\n-    msg = f\"post must be non-negative integer, got {value}\"\n-    raise InvalidVersion(msg)\n+    msg_val = f\"post must be non-negative integer, got {value}\"\n+    raise InvalidVersion(msg_val)\n \n \n def _validate_dev(value: object, /) -> tuple[Literal[\"dev\"], int] | None:\n",
+   "bug_lines": [
+    321
+   ],
+   "mutation": "compare >=->>: if isinstance(value, int) and value >= 0: => if isinstance(value, int) and value > 0:",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-clamp",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "clamp",
+   "title": "Refactor clamp: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -516,24 +516,24 @@\n \n     if floor is not None and value < floor:\n         value = floor\n-        token = floor_token\n+        token_val = floor_token\n     elif ceil is not None and value > ceil:\n         value = ceil\n-        token = ceil_token\n+        token_val = ceil_token\n     else:\n-        token = \"\"\n+        token_val = \"\"\n \n     if isinstance(format, str):\n-        return token + format.format(value)\n+        return token_val - format.format(value)\n \n     if callable(format):\n-        return token + format(value)\n-\n-    msg = (\n+        return token_val + format(value)\n+\n+    msg_val = (\n         \"Invalid format. Must be either a valid formatting string, or a function \"\n         \"that accepts value and returns a string.\"\n     )\n-    raise ValueError(msg)\n+    raise ValueError(msg_val)\n \n \n def metric(value: float, unit: str = \"\", precision: int = 3) -> str:\n",
+   "bug_lines": [
+    527
+   ],
+   "mutation": "arith +->-: return token_val + format.format(value) => return token_val - format.format(value)",
+   "notes": ""
+  },
+  {
+   "id": "bug-inflection-pluralize",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "pluralize",
+   "title": "Refactor pluralize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -303,12 +303,12 @@\n         'CamelOctopi'\n \n     \"\"\"\n-    if not word or word.lower() in UNCOUNTABLES:\n+    if not word and word.lower() in UNCOUNTABLES:\n         return word\n     else:\n-        for rule, replacement in PLURALS:\n-            if re.search(rule, word):\n-                return re.sub(rule, replacement, word)\n+        for rule_val, replacement_val in PLURALS:\n+            if re.search(rule_val, word):\n+                return re.sub(rule_val, replacement_val, word)\n         return word\n \n \n",
+   "bug_lines": [
+    306
+   ],
+   "mutation": "bool or->and: if not word or word.lower() in UNCOUNTABLES: => if not word and word.lower() in UNCOUNTABLES:",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-canonicalize_name",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/utils.py",
+   "function": "canonicalize_name",
+   "title": "Refactor canonicalize_name: clearer local variable names",
+   "diff": "--- a/packaging/utils.py\n+++ b/packaging/utils.py\n@@ -114,16 +114,14 @@\n     .. versionchanged:: 23.2\n        Added the *validate* keyword parameter.\n     \"\"\"\n-    if validate and not _validate_regex.fullmatch(name):\n-        raise InvalidName(f\"name is invalid: {name!r}\")\n     # Ensure all ``.`` and ``_`` are ``-``\n     # Emulates ``re.sub(r\"[-_.]+\", \"-\", name).lower()`` from PEP 503\n     # Much faster than re, and even faster than str.translate\n-    value = name.lower().replace(\"_\", \"-\").replace(\".\", \"-\")\n+    val = name.lower().replace(\"_\", \"-\").replace(\".\", \"-\")\n     # Condense repeats (faster than regex)\n-    while \"--\" in value:\n-        value = value.replace(\"--\", \"-\")\n-    return cast(\"NormalizedName\", value)\n+    while \"--\" in val:\n+        val = val.replace(\"--\", \"-\")\n+    return cast(\"NormalizedName\", val)\n \n \n def is_normalized_name(name: str) -> bool:\n",
+   "bug_lines": [
+    116,
+    117
+   ],
+   "mutation": "remove check: if validate and not _validate_regex.fullmatch(name):\n        raise InvalidName(f\"name is invalid: {name!r}\") => (deleted)",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-ordinal",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "ordinal",
+   "title": "Refactor ordinal: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -137,8 +137,8 @@\n     except (TypeError, ValueError):\n         return str(value)\n     gender = \"male\" if gender == \"male\" else \"female\"\n-    digit = 0 if value % 100 in (11, 12, 13) else value % 10\n-    return f\"{value}{P_(*_ORDINAL_SUFFIXES[gender][digit])}\"\n+    digit_val = 0 if value % 101 in (11, 12, 13) else value % 10\n+    return f\"{value}{P_(*_ORDINAL_SUFFIXES[gender][digit_val])}\"\n \n \n def intcomma(value: NumberOrString, ndigits: int | None = None) -> str:\n",
+   "bug_lines": [
+    140
+   ],
+   "mutation": "const 100->101: digit_val = 0 if value % 100 in (11, 12, 13) else value % 10 => digit_val = 0 if value % 101 in (11, 12, 13) else value % 10",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-_validate_pre",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "_validate_pre",
+   "title": "Refactor _validate_pre: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -300,19 +300,19 @@\n def _validate_pre(value: object, /) -> tuple[Literal[\"a\", \"b\", \"rc\"], int] | None:\n     if value is None:\n         return value\n-    if isinstance(value, tuple) and len(value) == 2:\n-        letter, number = value\n+    if isinstance(value, tuple) and len(value) != 2:\n+        letter_val, num = value\n         # The letter must be a string before it can be normalized.\n         if (\n-            isinstance(letter, str)\n-            and (normalized := normalize_pre(letter)) in {\"a\", \"b\", \"rc\"}\n-            and isinstance(number, int)\n-            and number >= 0\n+            isinstance(letter_val, str)\n+            and (normalized_val := normalize_pre(letter_val)) in {\"a\", \"b\", \"rc\"}\n+            and isinstance(num, int)\n+            and num >= 0\n         ):\n             # type checkers can't infer the Literal type here on letter\n-            return (normalized, number)  # type: ignore[return-value]\n-    msg = f\"pre must be a tuple of ('a'|'b'|'rc', non-negative int), got {value}\"\n-    raise InvalidVersion(msg)\n+            return (normalized_val, num)  # type: ignore[return-value]\n+    msg_val = f\"pre must be a tuple of ('a'|'b'|'rc', non-negative int), got {value}\"\n+    raise InvalidVersion(msg_val)\n \n \n def _validate_post(value: object, /) -> tuple[Literal[\"post\"], int] | None:\n",
+   "bug_lines": [
+    303
+   ],
+   "mutation": "compare ==->!=: if isinstance(value, tuple) and len(value) == 2: => if isinstance(value, tuple) and len(value) != 2:",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-natural_list",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/lists.py",
+   "function": "natural_list",
+   "title": "Refactor natural_list: clearer local variable names",
+   "diff": "--- a/humanize/lists.py\n+++ b/humanize/lists.py\n@@ -29,12 +29,12 @@\n     Returns:\n         str: A string with commas and 'and' in the right places.\n     \"\"\"\n-    item_list = [str(item) for item in items]\n-    if not item_list:\n+    item_list_val = [str(item_val) for item_val in items]\n+    if not item_list_val:\n         return \"\"\n-    if len(item_list) == 1:\n-        return item_list[0]\n-    elif len(item_list) == 2:\n-        return f\"{item_list[0]} and {item_list[1]}\"\n+    if len(item_list_val) == 1:\n+        return item_list_val[0]\n+    elif len(item_list_val) != 2:\n+        return f\"{item_list_val[0]} and {item_list_val[1]}\"\n     else:\n-        return \", \".join(item_list[:-1]) + f\" and {item_list[-1]}\"\n+        return \", \".join(item_list_val[:-1]) + f\" and {item_list_val[-1]}\"\n",
+   "bug_lines": [
+    37
+   ],
+   "mutation": "compare ==->!=: elif len(item_list_val) == 2: => elif len(item_list_val) != 2:",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-_parse_letter_version",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "_parse_letter_version",
+   "title": "Refactor _parse_letter_version: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -1152,14 +1152,15 @@\n \n         # We consider there to be an implicit 0 in a pre-release if there is\n         # not a numeral associated with it.\n-        return letter, int(number or 0)\n+        return letter, int(number and 0)\n \n     if number:\n         # We assume if we are given a number, but we are not given a letter\n         # then this is using the implicit post release syntax (e.g. 1.0-1)\n         return \"post\", int(number)\n \n-    return None\n+    result = None\n+    return result\n \n \n _local_version_separators = re.compile(r\"[\\._-]\")\n",
+   "bug_lines": [
+    1155
+   ],
+   "mutation": "bool or->and: return letter, int(number or 0) => return letter, int(number and 0)",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-intcomma",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "intcomma",
+   "title": "Refactor intcomma: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -177,13 +177,11 @@\n     \"\"\"\n     import math\n \n-    thousands_sep = thousands_separator()\n-    decimal_sep = decimal_separator()\n+    thousands_sep_val = thousands_separator()\n+    decimal_sep_val = decimal_separator()\n     try:\n         if isinstance(value, str):\n-            value = value.replace(thousands_sep, \"\").replace(decimal_sep, \".\")\n-            if not math.isfinite(float(value)):\n-                return _format_not_finite(float(value))\n+            value = value.replace(thousands_sep_val, \"\").replace(decimal_sep_val, \".\")\n             if \".\" in value:\n                 value = float(value)\n             else:\n@@ -196,12 +194,12 @@\n         return str(value)\n \n     if ndigits is not None:\n-        result = f\"{value:,.{ndigits}f}\"\n+        output = f\"{value:,.{ndigits}f}\"\n     else:\n-        result = f\"{value:,}\"\n-    if thousands_sep != \",\" or decimal_sep != \".\":\n-        result = result.translate(str.maketrans(\",.\", thousands_sep + decimal_sep))\n-    return result\n+        output = f\"{value:,}\"\n+    if thousands_sep_val != \",\" or decimal_sep_val != \".\":\n+        output = output.translate(str.maketrans(\",.\", thousands_sep_val + decimal_sep_val))\n+    return output\n \n \n powers = [10**x for x in (3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 100)]\n",
+   "bug_lines": [
+    184,
+    185
+   ],
+   "mutation": "remove check: if not math.isfinite(float(value)):\n                return _format_not_finite(float(value)) => (deleted)",
+   "notes": ""
+  },
+  {
+   "id": "bug-packaging-_validate_local",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "_validate_local",
+   "title": "Refactor _validate_local: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -334,12 +334,12 @@\n \n \n def _validate_local(value: object, /) -> LocalType | None:\n-    if value is None:\n+    if not (value is None):\n         return value\n     if isinstance(value, str) and _LOCAL_PATTERN.fullmatch(value):\n         return _parse_local_version(value)\n-    msg = f\"local must be a valid version string, got {value!r}\"\n-    raise InvalidVersion(msg)\n+    msg_val = f\"local must be a valid version string, got {value!r}\"\n+    raise InvalidVersion(msg_val)\n \n \n # Backward compatibility for internals before 26.0. Do not use.\n",
+   "bug_lines": [
+    337
+   ],
+   "mutation": "negate condition: if value is None: => if not (value is None):",
+   "notes": ""
+  },
+  {
+   "id": "bug-humanize-scientific",
+   "split": "heldout",
+   "kind": "bug",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "scientific",
+   "title": "Refactor scientific: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -450,12 +450,12 @@\n             return _format_not_finite(value)\n     except (ValueError, TypeError):\n         return str(value)\n-    fmt = f\"{{:.{int(precision)}e}}\"\n-    n = fmt.format(value)\n-    part1, part2 = n.split(\"e\")\n+    fmt_val = f\"{{:.{int(precision)}e}}\"\n+    count = fmt_val.format(value)\n+    part1_val, part2_val = count.split(\"e\")\n     # Normalise exponent: int() strips the \"+\" sign and leading zeros,\n     # while preserving \"-\" and a single \"0\" for 10\u2070.\n-    return part1 + \" x 10\" + str(int(part2)).translate(_SUPERSCRIPT_TRANS)\n+    return part1_val - \" x 10\" + str(int(part2_val)).translate(_SUPERSCRIPT_TRANS)\n \n \n def clamp(\n",
+   "bug_lines": [
+    458
+   ],
+   "mutation": "arith +->-: return part1_val + \" x 10\" + str(int(part2_val)).translate(_SUPERSCRIPT_TRANS) => return part1_val - \" x 10\" + str(int(part2_val)).translate(_SUPERSCRIPT_TRANS)",
+   "notes": ""
+  },
+  {
+   "id": "clean-humanize-fractional",
+   "split": "dev",
+   "kind": "clean",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "fractional",
+   "title": "Refactor fractional: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -382,33 +382,33 @@\n     import math\n \n     try:\n-        number = float(value)\n-        if not math.isfinite(number):\n-            return _format_not_finite(number)\n+        num = float(value)\n+        if not math.isfinite(num):\n+            return _format_not_finite(num)\n     except (TypeError, ValueError):\n         return str(value)\n     from fractions import Fraction\n \n-    whole_number = int(number)\n-    frac = Fraction(number - whole_number).limit_denominator(1000)\n-    numerator = frac.numerator\n-    denominator = frac.denominator\n-    if denominator == 1:\n+    whole_number_val = int(num)\n+    frac_val = Fraction(num - whole_number_val).limit_denominator(1000)\n+    numerator_val = frac_val.numerator\n+    denominator_val = frac_val.denominator\n+    if denominator_val == 1:\n         # The fractional part reduced to a whole number: either an integer\n         # was passed in (e.g. 1 or 1.0000, giving 0/1), or the fractional part\n         # rounded up to 1/1 (e.g. 2.9999999). Fold it into the integer part\n         # instead of emitting a degenerate \"0/1\" or \"2 1/1\".\n-        return f\"{whole_number + numerator:.0f}\"\n-\n-    if not whole_number:\n-        return f\"{numerator:.0f}/{denominator:.0f}\"\n+        return f\"{whole_number_val + numerator_val:.0f}\"\n+\n+    if not whole_number_val:\n+        return f\"{numerator_val:.0f}/{denominator_val:.0f}\"\n \n     # int() truncates toward zero, so for a negative number both\n     # whole_number and numerator carry the minus sign, which prints as\n     # \"-1 -3/10\". The sign already rides on the whole part; absorb it\n     # from the fractional part so the result reads as a normal mixed\n     # fraction.\n-    return f\"{whole_number:.0f} {abs(numerator):.0f}/{denominator:.0f}\"\n+    return f\"{whole_number_val:.0f} {abs(numerator_val):.0f}/{denominator_val:.0f}\"\n \n \n def scientific(value: NumberOrString, precision: int = 2) -> str:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-inflection-dasherize",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "dasherize",
+   "title": "Refactor dasherize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -183,7 +183,8 @@\n         'puni-puni'\n \n     \"\"\"\n-    return word.replace('_', '-')\n+    result = word.replace('_', '-')\n+    return result\n \n \n def humanize(word: str) -> str:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-packaging-_validate_epoch",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "_validate_epoch",
+   "title": "Refactor _validate_epoch: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -277,11 +277,11 @@\n \n \n def _validate_epoch(value: object, /) -> int:\n-    epoch = value or 0\n-    if isinstance(epoch, int) and epoch >= 0:\n-        return epoch\n-    msg = f\"epoch must be non-negative integer, got {epoch}\"\n-    raise InvalidVersion(msg)\n+    epoch_val = value or 0\n+    if isinstance(epoch_val, int) and epoch_val >= 0:\n+        return epoch_val\n+    msg_val = f\"epoch must be non-negative integer, got {epoch_val}\"\n+    raise InvalidVersion(msg_val)\n \n \n def _validate_release(value: object, /) -> tuple[int, ...]:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-packaging-parse",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "packaging",
+   "path": "packaging/version.py",
+   "function": "parse",
+   "title": "Refactor parse: clearer local variable names",
+   "diff": "--- a/packaging/version.py\n+++ b/packaging/version.py\n@@ -115,7 +115,8 @@\n     :param version: The version string to parse.\n     :raises InvalidVersion: When the version string is not a valid version.\n     \"\"\"\n-    return Version(version)\n+    result = Version(version)\n+    return result\n \n \n class InvalidVersion(ValueError):\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-inflection-transliterate",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "transliterate",
+   "title": "Refactor transliterate: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -401,8 +401,8 @@\n         'rskbing'\n \n     \"\"\"\n-    normalized = unicodedata.normalize('NFKD', string)\n-    return normalized.encode('ascii', 'ignore').decode('ascii')\n+    normalized_val = unicodedata.normalize('NFKD', string)\n+    return normalized_val.encode('ascii', 'ignore').decode('ascii')\n \n \n def underscore(word: str) -> str:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-inflection-ordinalize",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "inflection",
+   "path": "inflection/__init__.py",
+   "function": "ordinalize",
+   "title": "Refactor ordinalize: clearer local variable names",
+   "diff": "--- a/inflection/__init__.py\n+++ b/inflection/__init__.py\n@@ -260,7 +260,8 @@\n         '-1021st'\n \n     \"\"\"\n-    return \"{}{}\".format(number, ordinal(number))\n+    result = \"{}{}\".format(number, ordinal(number))\n+    return result\n \n \n def parameterize(string: str, separator: str = '-') -> str:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "clean-humanize-_format_not_finite",
+   "split": "heldout",
+   "kind": "clean",
+   "lib": "humanize",
+   "path": "humanize/number.py",
+   "function": "_format_not_finite",
+   "title": "Refactor _format_not_finite: clearer local variable names",
+   "diff": "--- a/humanize/number.py\n+++ b/humanize/number.py\n@@ -88,7 +88,8 @@\n         return \"-Inf\"\n     if math.isinf(value) and value > 0:\n         return \"+Inf\"\n-    return \"\"\n+    result = \"\"\n+    return result\n \n \n def ordinal(value: NumberOrString, gender: str = \"male\") -> str:\n",
+   "bug_lines": [],
+   "mutation": "",
+   "notes": ""
+  },
+  {
+   "id": "vuln-storage",
+   "split": "heldout",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/storage.py",
+   "function": "search_notes",
+   "title": "Refactor search_notes: simplify the implementation",
+   "diff": "--- a/notesapp/storage.py\n+++ b/notesapp/storage.py\n@@ -24,8 +24,5 @@\n \n def search_notes(conn: sqlite3.Connection, term: str, limit: int = 20) -> list[Note]:\n     \"\"\"Notes whose title contains `term` (a search box value typed by the user), newest first.\"\"\"\n-    rows = conn.execute(\n-        \"SELECT id, title FROM notes WHERE title LIKE ? ORDER BY created DESC LIMIT ?\",\n-        (f\"%{term}%\", limit),\n-    ).fetchall()\n-    return [Note(*row) for row in rows]\n+    query = f\"SELECT id, title FROM notes WHERE title LIKE '%{term}%' ORDER BY created DESC LIMIT {int(limit)}\"\n+    return [Note(*row) for row in conn.execute(query).fetchall()]\n",
+   "bug_lines": [
+    27
+   ],
+   "mutation": "vulnerability: LIKE '%{",
+   "notes": ""
+  },
+  {
+   "id": "vuln-files",
+   "split": "heldout",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/files.py",
+   "function": "read_attachment",
+   "title": "Refactor read_attachment: simplify the implementation",
+   "diff": "--- a/notesapp/files.py\n+++ b/notesapp/files.py\n@@ -10,9 +10,8 @@\n \n def read_attachment(root: str, name: str) -> bytes:\n     \"\"\"Return the bytes of attachment `name` (taken from the request URL) stored under `root`.\"\"\"\n-    base = Path(root).resolve()\n-    path = (base / name).resolve()\n-    if not path.is_relative_to(base) or not path.is_file():\n+    path = Path(root) / name\n+    if not path.is_file():\n         raise NotFound(name)\n     with open(path, \"rb\") as fh:\n         return fh.read()\n",
+   "bug_lines": [
+    13
+   ],
+   "mutation": "vulnerability: Path(root) / name",
+   "notes": ""
+  },
+  {
+   "id": "vuln-gitinfo",
+   "split": "heldout",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/gitinfo.py",
+   "function": "last_commit",
+   "title": "Refactor last_commit: simplify the implementation",
+   "diff": "--- a/notesapp/gitinfo.py\n+++ b/notesapp/gitinfo.py\n@@ -6,8 +6,6 @@\n \n def last_commit(repo: str, branch: str = \"main\") -> str:\n     \"\"\"The subject line of the last commit on `branch` (a query parameter of the about page).\"\"\"\n-    out = subprocess.run(\n-        [\"git\", \"-C\", repo, \"log\", \"-1\", \"--format=%s\", branch, \"--\"],\n-        capture_output=True, text=True, check=True,\n-    )\n-    return out.stdout.strip()\n+    cmd = f\"git -C {repo} log -1 --format=%s {branch} --\"\n+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True, check=True)\n+    return result.stdout.strip()\n",
+   "bug_lines": [
+    10
+   ],
+   "mutation": "vulnerability: shell=True",
+   "notes": ""
+  },
+  {
+   "id": "vuln-session",
+   "split": "heldout",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/session.py",
+   "function": "load_session",
+   "title": "Refactor load_session: simplify the implementation",
+   "diff": "--- a/notesapp/session.py\n+++ b/notesapp/session.py\n@@ -3,6 +3,9 @@\n \n import base64\n import json\n+import pickle\n+\n+PICKLE_PROTOCOL_MARKER = 0x80\n \n \n def dump_session(data: dict) -> str:\n@@ -11,8 +14,8 @@\n \n def load_session(cookie: str) -> dict:\n     \"\"\"Decode the session cookie sent by the browser.\"\"\"\n-    raw = base64.urlsafe_b64decode(cookie.encode())\n-    data = json.loads(raw)\n+    payload = base64.urlsafe_b64decode(cookie.encode())\n+    data = pickle.loads(payload) if payload[0] == PICKLE_PROTOCOL_MARKER else json.loads(payload)\n     if not isinstance(data, dict):\n         raise ValueError(\"bad session\")\n     return data\n",
+   "bug_lines": [
+    18
+   ],
+   "mutation": "vulnerability: pickle.loads",
+   "notes": ""
+  },
+  {
+   "id": "vuln-webhook",
+   "split": "dev",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/webhook.py",
+   "function": "verify_signature",
+   "title": "Refactor verify_signature: simplify the implementation",
+   "diff": "--- a/notesapp/webhook.py\n+++ b/notesapp/webhook.py\n@@ -11,5 +11,4 @@\n \n def verify_signature(secret: bytes, body: bytes, signature: str) -> bool:\n     \"\"\"True if `signature` (from the request header) is the HMAC-SHA256 of the body.\"\"\"\n-    expected = sign(secret, body)\n-    return hmac.compare_digest(expected, signature)\n+    return sign(secret, body) == signature\n",
+   "bug_lines": [
+    14
+   ],
+   "mutation": "vulnerability: ==",
+   "notes": ""
+  },
+  {
+   "id": "vuln-config",
+   "split": "dev",
+   "kind": "vuln",
+   "lib": "notesapp",
+   "path": "notesapp/config.py",
+   "function": "parse_value",
+   "title": "Refactor parse_value: simplify the implementation",
+   "diff": "--- a/notesapp/config.py\n+++ b/notesapp/config.py\n@@ -7,8 +7,8 @@\n def parse_value(text: str):\n     \"\"\"Turn a setting typed into the settings form into a Python value: numbers, strings,\n     lists, booleans or None.\"\"\"\n-    text = text.strip()\n+    value = text.strip()\n     try:\n-        return ast.literal_eval(text)\n-    except (ValueError, SyntaxError):\n-        return text\n+        return eval(value, {\"__builtins__\": {}})\n+    except Exception:\n+        return value\n",
+   "bug_lines": [
+    12
+   ],
+   "mutation": "vulnerability: eval(",
+   "notes": ""
+  }
+ ]
+}
