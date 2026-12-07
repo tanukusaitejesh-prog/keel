@@ -111,8 +111,12 @@ def changed_lines(repo: str | Path, base: str, head: str) -> dict[str, list[int]
 
 def function_diff(repo: str | Path, base: str, head: str) -> str:
     """The diff with each changed function shown whole (git diff --function-context)."""
-    return git(repo, "-c", "diff.python.xfuncname=^[ \t]*((class|(async[ \t]+)?def)[ \t].*)$",
-               "diff", "--no-color", "--function-context", "--no-renames", base, head)
+    # git's built-in Python driver finds def/class boundaries; it needs the diff=python attribute.
+    attrs = scratch_root() / "keel-review.gitattributes"
+    if not attrs.exists():
+        attrs.write_text("*.py diff=python\n", encoding="utf-8")
+    return git(repo, "-c", f"core.attributesFile={attrs.as_posix()}", "diff", "--no-color", "--function-context",
+               "--no-renames", base, head)
 
 
 def materialize(repo: str | Path, ref: str, dest: str | Path) -> Path:
