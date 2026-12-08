@@ -16,6 +16,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# The reviewer agent runs these on the code under review.
+review = ["ruff>=0.6", "bandit>=1.7"]
 
 [tool.setuptools.packages.find]
 include = ["keel*"]
