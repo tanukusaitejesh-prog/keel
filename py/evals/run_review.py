@@ -13,7 +13,9 @@ comments are scored:
 - vuln found:  a security comment within 3 lines of the vulnerable line.
 
 The same static tools the agent can call (ruff security rules + bandit) are also scored alone,
-on the changed lines, as a baseline. Approval requests (post_review) are always rejected: an
+on the changed lines, as a baseline. A review that ends without calling submit_review is retried
+once, by forking it at its last model turn with guidance to submit; how many needed this is
+reported. Approval requests (post_review) are always rejected: an
 eval never posts anything. Results go to evals/results/ as JSON.
 """
 from __future__ import annotations
@@ -33,6 +35,7 @@ from typing import Any
 from keel.agents.reviewer import (
     create_review,
     ensure_review_schema,
+    finish_review,
     latest_submission,
     materialize,
     reviewer,
@@ -148,6 +151,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "avg_turns": round(sum(r["turns"] for r in rows) / max(1, len(rows)), 2),
         "avg_test_runs": round(sum(r["test_runs"] for r in rows) / max(1, len(rows)), 2),
         "approvals_rejected": sum(r["approvals_rejected"] for r in rows),
+        "finish_retries": sum(1 for r in rows if r.get("finish_retry")),
+        "submitted_without_retry": f"{sum(1 for r in rows if r['submitted'] and not r.get('finish_retry'))}/{len(rows)}",
         "failed_runs": sum(1 for r in rows if r["status"] != "succeeded"),
     }
 
@@ -183,37 +188,54 @@ async def main() -> None:
     worker = Worker(RuntimeOptions(db=db, agents=AgentRegistry([reviewer]), providers=env_providers(), limits=env_limits(),
                                    lease_ms=120_000), concurrency=a.concurrency).start()
     rejected: dict[str, int] = {}
-    last = -1
-    while True:
-        for p in await db.fetch("SELECT run_id::text AS run_id, call_id FROM approvals WHERE status = 'pending' AND run_id = ANY(%s::uuid[])",
-                                (list(ids.values()),)):
-            await decide(db, p["run_id"], p["call_id"], "rejected", "evaluation: never post")
-            rejected[p["run_id"]] = rejected.get(p["run_id"], 0) + 1
-        n = (await db.fetchrow("SELECT count(*)::int AS n FROM runs WHERE id = ANY(%s::uuid[]) AND status <> ALL(%s)",
-                               (list(ids.values()), list(TERMINAL))))["n"]
-        if n != last:
-            print(f"[eval] {n} review(s) open, {round(time.monotonic() - started)}s", flush=True)
-            last = n
-        if n == 0:
-            break
-        await asyncio.sleep(3)
+
+    async def wait_for(run_ids: list[str]) -> None:
+        last = -1
+        while True:
+            for p in await db.fetch("SELECT run_id::text AS run_id, call_id FROM approvals WHERE status = 'pending' AND run_id = ANY(%s::uuid[])",
+                                    (run_ids,)):
+                await decide(db, p["run_id"], p["call_id"], "rejected", "evaluation: never post")
+                rejected[p["run_id"]] = rejected.get(p["run_id"], 0) + 1
+            n = (await db.fetchrow("SELECT count(*)::int AS n FROM runs WHERE id = ANY(%s::uuid[]) AND status <> ALL(%s)",
+                                   (run_ids, list(TERMINAL))))["n"]
+            if n != last:
+                print(f"[eval] {n} review(s) open, {round(time.monotonic() - started)}s", flush=True)
+                last = n
+            if n == 0:
+                return
+            await asyncio.sleep(3)
+
+    await wait_for(list(ids.values()))
+    # A review that ended without submit_review gets one retry: a fork at its last model turn with
+    # guidance to submit (keel.agents.reviewer.finish_review). Scored on the fork; tokens add up.
+    forks: dict[str, str] = {}
+    for tid, rid in ids.items():
+        if (f := await finish_review(db, rid)) is not None:
+            forks[tid] = f
+    if forks:
+        print(f"[eval] {len(forks)} review(s) ended without submit_review; retrying each once from its last turn", flush=True)
+        await wait_for(list(forks.values()))
     await worker.stop()
 
     rows = []
     for t in tasks:
-        rid = ids[t["id"]]
+        orig = ids[t["id"]]
+        rid = forks.get(t["id"], orig)
         r = await db.fetchrow("SELECT status, error, input_tokens, output_tokens, rate_limit_waits, created_at, finished_at FROM runs WHERE id = %s", (rid,))
+        r0 = await db.fetchrow("SELECT input_tokens, output_tokens, rate_limit_waits, created_at FROM runs WHERE id = %s", (orig,))
         steps = await db.fetch("SELECT kind, name, payload FROM steps WHERE run_id = %s ORDER BY seq", (rid,))
         sub = await latest_submission(db, rid)
         s = await asyncio.to_thread(score, t, sub, repos[t["id"]], work)
         row = {"id": t["id"], "kind": t["kind"], "lib": t["lib"], "mutation": t["mutation"], "status": r["status"],
                "error": None if r["status"] == "succeeded" else (r["error"] or "")[:300],
-               "tokens": r["input_tokens"] + r["output_tokens"], "turns": sum(1 for x in steps if x["kind"] == "model"),
+               "tokens": r0["input_tokens"] + r0["output_tokens"] + (r["input_tokens"] + r["output_tokens"] if rid != orig else 0),
+               "finish_retry": rid != orig, "turns": sum(1 for x in steps if x["kind"] == "model"),
                "test_runs": sum(1 for x in steps if x["kind"] == "tool" and x["name"] == "run_tests" and not x["payload"].get("isError")),
                "static_calls": sum(1 for x in steps if x["kind"] == "tool" and x["name"] == "run_static_checks"),
                "tool_errors": sum(1 for x in steps if x["kind"] == "tool" and x["payload"].get("isError")),
-               "approvals_rejected": rejected.get(rid, 0), "rate_limit_waits": r["rate_limit_waits"],
-               "seconds": (r["finished_at"] - r["created_at"]).total_seconds() if r["finished_at"] else None, "runId": rid, **s}
+               "approvals_rejected": rejected.get(orig, 0) + (rejected.get(rid, 0) if rid != orig else 0), "rate_limit_waits": r0["rate_limit_waits"] + (r["rate_limit_waits"] if rid != orig else 0),
+               "seconds": (r["finished_at"] - r0["created_at"]).total_seconds() if r["finished_at"] else None, "runId": rid,
+               "originalRunId": orig, **s}
         rows.append(row)
         mark = {"bug": "caught" if row["caught"] else "missed", "clean": "FALSE ALARM" if row["flagged"] else "ok",
                 "vuln": "found" if row["vuln_found"] else "missed"}[t["kind"]]

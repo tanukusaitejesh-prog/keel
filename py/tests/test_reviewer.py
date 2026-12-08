@@ -14,6 +14,7 @@ import pytest
 from conftest import db_test
 from keel.agents.reviewer import (
     MAX_TEST_RUNS,
+    finish_review,
     changed_lines,
     create_review,
     ensure_review_schema,
@@ -212,7 +213,7 @@ def test_changed_lines_and_function_context(tmp_path: Path):
 # A scripted review through the durable runtime
 # ---------------------------------------------------------------------------
 
-COMMENT = {"path": "calc.py", "line": 6, "severity": "bug", "body": "values above the range return low instead of high"}
+COMMENT = {"path": "calc.py", "line": 6, "severity": "bug", "message": "values above the range return low instead of high"}
 
 
 def _review_policy(m: list, req) -> dict:
@@ -223,7 +224,7 @@ def _review_policy(m: list, req) -> dict:
         return {"calls": [{"name": "read_file", "args": {"path": "../../etc/passwd"}}]}
     if t == 2:
         return {"calls": [{"name": "submit_review", "args": {"verdict": "request_changes", "summary": "clamp is broken",
-                                                             "tests": CLAMP_TESTS, "comments": [COMMENT]}}]}
+                                                             "comments": [COMMENT]}}]}
     if t == 3:
         return {"calls": [{"name": "post_review", "args": {"dry_run": True}}]}
     return {"text": "Requested changes: clamp returns low for values above the range."}
@@ -236,7 +237,17 @@ def _greedy_policy(m: list, req) -> dict:
     return {"text": "stopped"}
 
 
-POLICIES = {"review": _review_policy, "greedy": _greedy_policy}
+def _forgetful_policy(m: list, req) -> dict:
+    """Writes its review as a reply instead of submitting it, unless told to submit."""
+    if conv.turns(m) == 0:
+        return {"calls": [{"name": "run_tests", "args": {"test_code": CLAMP_TESTS}}]}
+    if "must now call submit_review" in req.system and not any(x.name == "submit_review" for x in conv.tool_results(m)):
+        return {"calls": [{"name": "submit_review", "args": {"verdict": "request_changes", "summary": "clamp is broken",
+                                                             "comments": [COMMENT]}}]}
+    return {"text": "clamp returns low above the range" if conv.turns(m) == 1 else "submitted"}
+
+
+POLICIES = {"review": _review_policy, "greedy": _greedy_policy, "forgetful": _forgetful_policy}
 REG = AgentRegistry([reviewer])
 PROVIDERS = env_providers({"scripted": lambda model: ScriptedProvider(model, POLICIES[model])})
 
@@ -276,6 +287,7 @@ async def test_a_review_runs_tests_submits_once_and_pauses_before_posting(db: Db
     assert snap["status"] == "succeeded"
     assert seen == [{"dry_run": True}]  # post_review waited for a human
     assert snap["comments"] == [COMMENT]
+    assert (await latest_submission(db, run_id))["tests"] == CLAMP_TESTS  # the file it last ran
     assert snap["posts"] == [{"target": "none", "dry_run": True}]
     tool_steps = {s["name"]: s["payload"] for s in await steps_of(db, run_id) if s["kind"] == "tool"}
     assert "1 passed, 1 failed" in tool_steps["run_tests"]["content"]
@@ -300,6 +312,22 @@ async def test_test_runs_are_capped(db: Db):
     assert len(runs) == MAX_TEST_RUNS + 1
     assert [p.get("isError", False) for p in runs] == [False] * MAX_TEST_RUNS + [True]
     assert "limit reached" in runs[-1]["content"]
+
+
+@db_test
+async def test_a_review_that_forgets_to_submit_is_finished_by_a_fork_without_rerunning_tools(db: Db):
+    run_id = await _start(db, scratch_root() / "t-review-forgetful", "forgetful")
+    await settle(db, [run_id], agents=REG, providers=PROVIDERS, lease_ms=2000)
+    assert (await run_row(db, run_id))["status"] == "succeeded"
+    assert await latest_submission(db, run_id) is None
+    fork = await finish_review(db, run_id)
+    assert fork is not None
+    await settle(db, [fork], agents=REG, providers=PROVIDERS, lease_ms=2000)
+    sub = await latest_submission(db, fork)
+    assert sub is not None and sub["comments"] == [COMMENT]
+    steps = await steps_of(db, fork)
+    assert [s["name"] for s in steps if s["kind"] == "tool"] == ["run_tests", "submit_review"]  # run_tests copied, not re-run
+    assert await finish_review(db, fork) is None  # nothing left to finish
 
 
 @db_test

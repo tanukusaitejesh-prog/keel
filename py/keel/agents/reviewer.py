@@ -296,27 +296,41 @@ class Comment(BaseModel):
     path: str = Field(min_length=1, max_length=300)
     line: int = Field(ge=1, description="Line number in the pull request's version of the file")
     severity: Literal["bug", "security", "suggestion", "nit"]
-    body: str = Field(min_length=1, max_length=1500)
+    message: str = Field(min_length=1, max_length=1500, description="What is wrong and why")
 
 
 class SubmitIn(ToolInput):
     verdict: Literal["approve", "request_changes"] = Field(description="request_changes if any comment is a bug or security issue")
     summary: str = Field(min_length=1, max_length=1500)
-    tests: str = Field(min_length=1, max_length=20_000, description="The final pytest file")
     comments: list[Comment] = Field(default_factory=list, max_length=20)
 
 
+async def _last_tests(ctx: ToolContext) -> str | None:
+    """The test file of the latest run_tests call: preferably one pytest could collect."""
+    rows = await ctx.tx.fetch(
+        "SELECT payload FROM steps WHERE run_id = %s AND kind = 'tool' AND name = 'run_tests' AND NOT coalesce((payload->>'isError')::boolean, false) ORDER BY seq DESC",
+        (ctx.run_id,),
+    )
+    collected = [r for r in rows if "COLLECTION ERROR" not in (r["payload"].get("content") or "")]
+    best = (collected or rows or [None])[0]
+    return best["payload"]["args"]["test_code"] if best else None
+
+
 async def _submit_review(ctx: ToolContext, i: SubmitIn) -> Any:
+    tests = await _last_tests(ctx)
+    if tests is None:
+        raise ToolError("run your tests with run_tests first: the last test file you ran is the one submitted")
     await ctx.tx.execute(
         "INSERT INTO review_submissions (run_id, call_id, verdict, summary, tests, comments) VALUES (%s, %s, %s, %s, %s, %s)",
-        (ctx.run_id, ctx.call_id, i.verdict, i.summary, i.tests, json.dumps([c.model_dump() for c in i.comments])),
+        (ctx.run_id, ctx.call_id, i.verdict, i.summary, tests, json.dumps([c.model_dump() for c in i.comments])),
     )
-    return {"saved": True, "verdict": i.verdict, "comments": len(i.comments)}
+    return {"saved": True, "verdict": i.verdict, "comments": len(i.comments), "tests": "the last test file you ran"}
 
 
 submit_review = define_tool(
     name="submit_review",
-    description="Save the review: the final test file, the comments and the verdict. Call it once, at the end.",
+    description=("Save the review: the verdict, a summary and the comments. The tests saved with it are the last test file "
+                 "you ran with run_tests. Call it once, at the end."),
     effect="write",
     input=SubmitIn,
     run=_submit_review,
@@ -327,7 +341,7 @@ def format_review(sub: dict[str, Any], key: str | None = None) -> str:
     comments = sub["comments"] if isinstance(sub["comments"], list) else json.loads(sub["comments"])
     lines = [f"**Automated review: {sub['verdict'].replace('_', ' ')}**", "", sub["summary"], ""]
     for c in comments:
-        lines.append(f"- `{c['path']}:{c['line']}` **{c['severity']}**: {c['body']}")
+        lines.append(f"- `{c['path']}:{c['line']}` **{c['severity']}**: {c['message']}")
     lines += ["", "<details><summary>Generated tests</summary>", "", "```python", sub["tests"], "```", "</details>"]
     if key:
         lines.append(f"<!-- keel-review:{key} -->")
@@ -378,11 +392,12 @@ post_review = define_tool(
 
 SYSTEM = """You review pull requests in Python repositories. The repository has no tests for the changed code: you write them.
 1. Read the diff. Use read_file if you need more of the module (imports, helpers, docstrings).
-2. Write a pytest file that checks the changed code's intended behaviour. Infer the intent from docstrings, examples, names, the PR title and the rest of the module, not from the new code alone: a pull request can contain a mistake. Test concrete inputs and exact expected outputs.
+2. Write a pytest file that checks the changed code's intended behaviour. Infer the intent from docstrings, examples, names, the PR title and the rest of the module, not from the new code alone: a pull request can contain a mistake. Test concrete inputs and exact expected outputs. Put every check inside a `def test_...():` function; assertions at module level are not collected as tests.
 3. Run it with run_tests. If a test fails, decide who is wrong. If your expectation was wrong, fix the test. If the code contradicts its documented or obvious intent, keep the failing test and report a bug. Never weaken a test only to make it pass.
 4. Use run_static_checks to look for security and correctness problems in the changed lines (user input reaching SQL, shell commands, file paths, deserialisation, eval).
-5. Call submit_review once: the final test file, comments with path, line (in the new file) and severity (bug, security, suggestion or nit), and the verdict: request_changes if any comment is a bug or security issue, otherwise approve. Do not report style preferences as bugs.
-Never post the review unless the user asks you to. After submit_review, reply with one sentence."""
+5. Call submit_review once with comments (path, line in the new file, severity: bug, security, suggestion or nit, and message) and the verdict. The tests saved with the review are the last file you ran with run_tests, so run your final version before submitting. Set the verdict: request_changes if any comment is a bug or security issue, otherwise approve. Do not report style preferences as bugs.
+Your review is recorded only through submit_review: a review written as a reply is lost. Always finish by calling submit_review, even if some tests still fail or you could not get them to run; then reply with one sentence.
+Never post the review unless the user asks you to."""
 
 reviewer = define_agent(
     name="reviewer",
@@ -395,6 +410,28 @@ reviewer = define_agent(
     system=SYSTEM,
     tools=[read_file, run_tests, static_checks, submit_review, post_review],
 )
+
+
+FINISH_GUIDANCE = (
+    "You must now call submit_review, with one comment for each problem you found (path, line in the new file, "
+    "severity, message). Use request_changes if any comment is a bug or security issue. "
+    "Do not reply in text before calling it."
+)
+
+
+async def finish_review(db: Db, run_id: str) -> str | None:
+    """If a finished review run ended without calling submit_review, fork it at its last model turn
+    with guidance to submit, and return the new run's id. Steps before that turn are reused, so no
+    tool runs again. Returns None when there is nothing to finish."""
+    from ..runtime import TERMINAL, fork_run
+
+    r = await db.fetchrow("SELECT status FROM runs WHERE id = %s", (run_id,))
+    if r is None or r["status"] not in TERMINAL or await latest_submission(db, run_id) is not None:
+        return None
+    last = await db.fetchrow("SELECT max(seq) AS seq FROM steps WHERE run_id = %s AND kind = 'model'", (run_id,))
+    if last is None or last["seq"] is None:
+        return None
+    return await fork_run(db, run_id, last["seq"], guidance=FINISH_GUIDANCE)
 
 
 async def latest_submission(db: Db, run_id: str) -> dict[str, Any] | None:
