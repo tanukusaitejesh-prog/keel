@@ -166,6 +166,7 @@ async def main() -> None:
     ap.add_argument("--kinds", default=None, help="comma list of bug,clean,vuln")
     ap.add_argument("--concurrency", type=int, default=2)
     ap.add_argument("--tag", default="")
+    ap.add_argument("--resume", default=None, help="work dir of an interrupted run: finish and score its existing reviews")
     a = ap.parse_args()
     load_env()
     tasks = [t for t in json.loads((BENCH / "tasks.json").read_text(encoding="utf-8"))["tasks"] if t["split"] == a.split]
@@ -175,15 +176,28 @@ async def main() -> None:
         tasks = [t for t in tasks if t["kind"] in a.kinds.split(",")]
     tasks = tasks[: a.limit]
     model = a.model or reviewer.model
-    work = Path(tempfile.mkdtemp(prefix="review-eval-", dir=scratch_root()))
-
     db = await connect()
     await migrate(db)
     await ensure_review_schema(db)
-    repos = {t["id"]: build_repo(t, work / "repos") for t in tasks}
     ids: dict[str, str] = {}
-    for t in tasks:
-        ids[t["id"]] = await create_review(db, repos[t["id"]], "HEAD~1", "HEAD", title=t["title"], notes=IMPORT_HINT[t["lib"]], model=model)
+    if a.resume:
+        # The reviews are durable runs: an interrupted evaluation is finished, not started again.
+        work = Path(a.resume)
+        rows = await db.fetch(
+            """SELECT j.run_id::text AS run_id, j.repo, r.model FROM review_jobs j JOIN runs r ON r.id = j.run_id
+                WHERE r.forked_from IS NULL AND starts_with(j.repo, %s)""", (str(work / "repos"),))
+        found = {Path(x["repo"]).name: x for x in rows}
+        tasks = [t for t in tasks if t["id"] in found]
+        model = found[tasks[0]["id"]]["model"]
+        repos = {t["id"]: Path(found[t["id"]]["repo"]) for t in tasks}
+        ids = {t["id"]: found[t["id"]]["run_id"] for t in tasks}
+        print(f"[eval] resuming {len(ids)} review(s) from {work} on {model}", flush=True)
+    else:
+        work = Path(tempfile.mkdtemp(prefix="review-eval-", dir=scratch_root()))
+        print(f"[eval] work dir {work}", flush=True)
+        repos = {t["id"]: build_repo(t, work / "repos") for t in tasks}
+        for t in tasks:
+            ids[t["id"]] = await create_review(db, repos[t["id"]], "HEAD~1", "HEAD", title=t["title"], notes=IMPORT_HINT[t["lib"]], model=model)
     started = time.monotonic()
     worker = Worker(RuntimeOptions(db=db, agents=AgentRegistry([reviewer]), providers=env_providers(), limits=env_limits(),
                                    lease_ms=120_000), concurrency=a.concurrency).start()
