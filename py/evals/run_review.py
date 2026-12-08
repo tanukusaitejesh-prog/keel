@@ -224,7 +224,11 @@ async def main() -> None:
     # guidance to submit (keel.agents.reviewer.finish_review). Scored on the fork; tokens add up.
     forks: dict[str, str] = {}
     for tid, rid in ids.items():
-        if (f := await finish_review(db, rid)) is not None:
+        # On --resume, a retry fork may already exist: reuse it, so no review is retried twice.
+        prior = await db.fetchrow("SELECT id::text AS id FROM runs WHERE forked_from = %s ORDER BY created_at LIMIT 1", (rid,))
+        if prior is not None:
+            forks[tid] = prior["id"]
+        elif (f := await finish_review(db, rid)) is not None:
             forks[tid] = f
     if forks:
         print(f"[eval] {len(forks)} review(s) ended without submit_review; retrying each once from its last turn", flush=True)

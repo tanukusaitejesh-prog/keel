@@ -224,7 +224,7 @@ Even the frozen pipeline's top 10 is not a shortlist: of 649 judged trials in it
 
 **Ported:** claiming with `FOR UPDATE SKIP LOCKED` under a heartbeat-renewed lease; `lease_token` fencing before every write; one transaction per step; crash recovery by replaying recorded model turns; the four tool effects (read re-runs, write runs exactly once in a savepoint, external logs its intent and reuses `runId:callId`, agent fans out child runs); human approval; depth limit, failure propagation, cancelling the whole tree and the lost-wake-up fix; retries with backoff, empty-completion resampling, turn and token budgets; the shared token bucket with parking on 429; `fork` and counterfactual mode; an OpenAI-compatible adapter (Groq); and the `analyst` agent with its seed data and SQL sandbox.
 
-**Not ported:** the Fastify API and live updates, the React dashboard, the Claude adapter, Keel Lab's blame, critique and gate loop, the `researcher` and `trial_screener` agents, the outbox dispatcher and a worker command-line entry point. CI still runs only the TypeScript suite.
+**Not ported:** the Fastify API and live updates, the React dashboard, the Claude adapter, Keel Lab's blame, critique and gate loop, the `researcher` and `trial_screener` agents, the outbox dispatcher and a worker command-line entry point. CI runs the Python suite as a separate job.
 
 **Results** (Windows 11, Python 3.12, PostgreSQL 18; 2026-12-05). All numbers were measured on the Python implementation; files are in [`py/results/`](py/results/) and [`py/evals/results/`](py/evals/results/).
 
@@ -251,6 +251,40 @@ createdb keel_py_test && pytest                                          # KEEL_
 python scripts/chaos.py --runs 100 --workers 4 --kill-every 500
 DATABASE_URL=postgres://.../keel_py python scripts/seed.py && python scripts/sandbox_check.py
 GROQ_TPM=8000 python evals/run_analyst.py analyst-basic                   # reads GROQ_API_KEY from .env
+```
+
+### `reviewer`: code review and test generation, measured on seeded bugs
+
+[`py/keel/agents/reviewer.py`](py/keel/agents/reviewer.py) reviews a git diff as a durable Keel run. It writes a pytest file for the changed code, runs it in a sandbox ([`sandbox.py`](py/keel/agents/sandbox.py): a fresh copy of the tree, isolated interpreter, scrubbed environment, sockets disabled, 60 s limit; a guard against accidents, not a security boundary), runs ruff and bandit on the changed lines, fixes its tests up to 4 runs, and submits comments with a severity and a file:line. Tool effects are declared: reading and running tests are `read`, `submit_review` is a `write` stored exactly once, and `post_review` is `external`, always waits for a human, and is a dry run unless a GitHub PR is named and `KEEL_REVIEW_ALLOW_POST=1`. The submitted tests are the last file the agent actually ran. A review that ends without submitting is retried once by forking the run at its last model turn (`fork_run`), so no tool runs twice. The tests ([`py/tests/test_reviewer.py`](py/tests/test_reviewer.py)) include a crash at every fault point of a scripted review: each one gave the clean run's steps, one stored submission and one post record.
+
+**Benchmark** ([`py/evals/review_bench/`](py/evals/review_bench/)): functions from inflection, humanize and packaging (vendored with their licences) are given a behaviour-preserving refactor; bug tasks add one seeded mutation that makes the library's own upstream tests fail (109 of 121 sampled mutants did; the rest were not used). Clean tasks are refactors only, and use the same PR title as bug tasks. Vuln tasks add a security bug to a small app. The agent never sees the upstream tests. Bars and metrics were fixed in [`PREREG.md`](py/evals/review_bench/PREREG.md) before the held-out split was run; three changes made after dev runs showed the models not submitting are recorded there as a dated amendment, also before the held-out run. The held-out split (16 bug, 6 clean, 4 vuln) was run once per model. The 120b run was interrupted when the disk filled and was resumed (same durable runs, not restarted); it and the 20b run each used two Groq accounts' free-tier quotas (same model). One 20b retry (`packaging-parse_wheel_filename`) could not run before both daily quotas were spent; it was cancelled and counts as a miss.
+
+**Held-out results** (2026-12-08; files in [`py/evals/results/`](py/evals/results/); 95% Wilson intervals):
+
+| | gpt-oss-120b | gpt-oss-20b | bar (120b) |
+|---|---|---|---|
+| Bugs caught by generated tests (a test passes on the base code, fails on the PR) | **12/16** [51–90%] | 9/16 [33–77%] | ≥ 8: met |
+| … strictly (the whole file passes on the base code and fails on the PR) | 8/16 | 6/16 | |
+| Generated test file fully passes on correct code | **13/26** [32–68%] | 11/26 [26–61%] | ≥ 18: **missed** |
+| False alarms on clean refactors | **0/6** [0–39%] | 0/6 [0–39%] | ≤ 1: met |
+| Vulnerabilities flagged with severity `security` at the right line | **2/4** [15–85%] | 1/4 [5–70%] | ≥ 3: **missed** |
+| Reviews submitted (without / with the one retry) | 13/26 / 20/26 | 11/26 / 21/26 | |
+| Tokens per task | 9,395 | 11,762 | |
+
+What the numbers do not show, read from the per-task results:
+
+- **The two missed vulnerabilities were described, but mislabelled.** On the SQL injection and the path traversal the agent wrote a correct comment at the right line, with severity `bug` instead of `security`. The pre-registered rule needs `security`, so both count as misses. ruff and bandit alone flag 3 of 4 (they cannot see the path traversal).
+- **False alarms are 0/6 partly by default:** 4 of the 6 clean reviews were never submitted, and an unsubmitted review counts as no alarm (as pre-registered). Of the 2 clean reviews submitted, neither raised an alarm.
+- **Test validity is the weak point.** Half the generated files contain at least one test whose expectation is wrong on correct code. 4 of the 12 caught bugs came from such files: one test caught the bug while another was wrong.
+- **Submission is fragile.** gpt-oss often writes its review as a reply, or types the submit_review arguments as text, instead of calling the tool; the fork retry recovered 7 of 13 for 120b. Missed bugs: `humanize-metric` and `packaging-parse_wheel_filename` (no review submitted, even after the retry); `packaging-_validate_post` (a correct bug comment at the right line, but every generated test passed on the PR); `humanize-intcomma` (request_changes with a bug comment at a different line; its failing tests also failed on the correct code).
+- **120b vs 20b:** 12 vs 9 bugs caught is a difference of 3 tasks out of 16, inside the noise PREREG.md set in advance (fewer than about 4), so it is not reported as one model being better. Judged against the same bars, 20b meets the bug bar (9 ≥ 8) and the false-alarm bar (0/6, with 3 of 6 clean reviews unsubmitted), and misses test validity (11/26) and vulnerabilities (1/4).
+- n is small: 16, 6 and 4 tasks. With intervals this wide, this shows the tool working, not a rate to quote to two digits.
+
+```bash
+cd py && pip install -e ".[dev,review]"
+python evals/review_bench/build.py                        # rebuilds tasks.json (seed 20261208)
+python evals/run_review.py --split dev --model groq:openai/gpt-oss-120b
+python evals/run_review.py --split heldout --resume <work dir>   # finish an interrupted run
 ```
 
 ## Running it
