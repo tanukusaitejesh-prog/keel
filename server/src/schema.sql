@@ -113,3 +113,22 @@ DROP TRIGGER IF EXISTS approvals_notify ON approvals;
 CREATE TRIGGER approvals_notify AFTER INSERT OR UPDATE ON approvals FOR EACH ROW EXECUTE FUNCTION keel_notify_step();
 DROP TRIGGER IF EXISTS runs_notify ON runs;
 CREATE TRIGGER runs_notify AFTER INSERT OR UPDATE OF status ON runs FOR EACH ROW EXECUTE FUNCTION keel_notify_run();
+
+-- Keel Lab: counterfactual runs leave no side effects; guidance is a run's fixed set of lessons.
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS mode text NOT NULL DEFAULT 'live' CHECK (mode IN ('live', 'counterfactual'));
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS guidance text;
+
+-- Lessons an agent learned from a failed run. Only 'promoted' ones are given to new runs, and a
+-- lesson is promoted only after replays show it helps (evidence holds the trial counts).
+CREATE TABLE IF NOT EXISTS lessons (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  agent       text NOT NULL,
+  lesson      text NOT NULL,
+  status      text NOT NULL DEFAULT 'candidate' CHECK (status IN ('candidate', 'promoted', 'rejected')),
+  source_run  uuid REFERENCES runs(id) ON DELETE SET NULL,
+  blamed_seq  int,
+  evidence    jsonb NOT NULL DEFAULT '{}',
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  decided_at  timestamptz
+);
+CREATE INDEX IF NOT EXISTS lessons_promoted_idx ON lessons (agent) WHERE status = 'promoted';

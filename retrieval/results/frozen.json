@@ -1,0 +1,27 @@
+{
+ "final": {
+  "query": "llm",
+  "first": "rrf",
+  "dense": "dense_crit",
+  "lam": 0.0,
+  "filter": true,
+  "rerank": "medcpt",
+  "rerank_query": "llm"
+ },
+ "baseline": {
+  "query": "note",
+  "first": "bm25",
+  "filter": false
+ },
+ "h2_passages": {
+  "query": "note",
+  "first": "dense_pass",
+  "filter": false
+ },
+ "h2_criteria": {
+  "query": "note",
+  "first": "dense_crit",
+  "lam": 0.0,
+  "filter": false
+ }
+}

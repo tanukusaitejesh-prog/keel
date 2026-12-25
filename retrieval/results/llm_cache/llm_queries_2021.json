@@ -1,0 +1,1880 @@
+{
+ "1": {
+  "age": 45,
+  "sex": "male",
+  "conditions": [
+   "anaplastic astrocytoma of the spine",
+   "progressive lower extremity weakness",
+   "urinary retention",
+   "hypertension",
+   "chronic pain"
+  ],
+  "query": "anaplastic astrocytoma of the spine with progressive lower extremity weakness and urinary retention",
+  "_seconds": 1.148292500001844,
+  "_usage": {
+   "queue_time": 0.369258015,
+   "prompt_tokens": 379,
+   "prompt_time": 0.026989014,
+   "completion_tokens": 328,
+   "completion_time": 0.354521062,
+   "total_tokens": 707,
+   "total_time": 0.381510076,
+   "completion_tokens_details": {
+    "reasoning_tokens": 256
+   }
+  }
+ },
+ "2": {
+  "age": 48,
+  "sex": "male",
+  "conditions": [
+   "critical aortic stenosis",
+   "bicuspid aortic valve",
+   "left ventricular dysfunction",
+   "pulmonary hypertension",
+   "tobacco abuse",
+   "hyperlipidemia"
+  ],
+  "query": "critical aortic stenosis with bicuspid aortic valve and left ventricular dysfunction",
+  "_seconds": 1.501780199992936,
+  "_usage": {
+   "queue_time": 0.370196773,
+   "prompt_tokens": 446,
+   "prompt_time": 0.051545505,
+   "completion_tokens": 400,
+   "completion_time": 0.445546303,
+   "total_tokens": 846,
+   "total_time": 0.497091808,
+   "completion_tokens_details": {
+    "reasoning_tokens": 329
+   }
+  }
+ },
+ "3": {
+  "age": 32,
+  "sex": "female",
+  "conditions": [
+   "intraventricular hemorrhage",
+   "arteriovenous malformation",
+   "headache",
+   "traumatic brain injury"
+  ],
+  "query": "intraventricular hemorrhage with arteriovenous malformation and headache",
+  "_seconds": 1.0476367999945069,
+  "_usage": {
+   "queue_time": 0.369916662,
+   "prompt_tokens": 371,
+   "prompt_time": 0.042943924,
+   "completion_tokens": 309,
+   "completion_time": 0.338506236,
+   "total_tokens": 680,
+   "total_time": 0.38145016,
+   "completion_tokens_details": {
+    "reasoning_tokens": 248
+   }
+  }
+ },
+ "4": {
+  "age": 44,
+  "sex": "female",
+  "conditions": [
+   "primary cardiac lymphoma",
+   "pericardial effusion",
+   "cholecystitis",
+   "PCOS",
+   "obesity",
+   "hypertension"
+  ],
+  "query": "primary cardiac lymphoma with pericardial effusion and obesity",
+  "_seconds": 1.4159726000070805,
+  "_usage": {
+   "queue_time": 0.369303712,
+   "prompt_tokens": 461,
+   "prompt_time": 0.027117216,
+   "completion_tokens": 387,
+   "completion_time": 0.411816681,
+   "total_tokens": 848,
+   "total_time": 0.438933897,
+   "completion_tokens_details": {
+    "reasoning_tokens": 325
+   }
+  }
+ },
+ "5": {
+  "age": 74,
+  "sex": "male",
+  "conditions": [
+   "bilateral carotid artery stenosis",
+   "coronary artery disease",
+   "peripheral vascular disease",
+   "hypertension",
+   "diabetes mellitus type II",
+   "prior cerebrovascular accident"
+  ],
+  "query": "bilateral carotid artery stenosis with hypertension and diabetes mellitus type II",
+  "_seconds": 1.0736559000069974,
+  "_usage": {
+   "queue_time": 0.36944704,
+   "prompt_tokens": 506,
+   "prompt_time": 0.031039487,
+   "completion_tokens": 334,
+   "completion_time": 0.351386354,
+   "total_tokens": 840,
+   "total_time": 0.382425841,
+   "completion_tokens_details": {
+    "reasoning_tokens": 263
+   }
+  }
+ },
+ "6": {
+  "age": 55,
+  "sex": "female",
+  "conditions": [
+   "Recurrent Clostridioides difficile infection",
+   "End-stage renal disease on dialysis",
+   "Watery non-bloody diarrhea",
+   "Septic shock",
+   "Recent antibiotic exposure",
+   "Leukocytosis"
+  ],
+  "query": "Recurrent Clostridioides difficile infection in patients with end-stage renal disease on dialysis and recent antibiotic exposure",
+  "_seconds": 2.0153905999904964,
+  "_usage": {
+   "queue_time": 0.30368253,
+   "prompt_tokens": 411,
+   "prompt_time": 0.024236069,
+   "completion_tokens": 360,
+   "completion_time": 0.383715466,
+   "total_tokens": 771,
+   "total_time": 0.407951535,
+   "completion_tokens_details": {
+    "reasoning_tokens": 278
+   }
+  }
+ },
+ "7": {
+  "age": 60,
+  "sex": "male",
+  "conditions": [
+   "hepatic encephalopathy",
+   "cirrhosis",
+   "esophageal varices",
+   "portal hypertension",
+   "HCV",
+   "recent UGIB"
+  ],
+  "query": "hepatic encephalopathy cirrhosis esophageal varices portal hypertension",
+  "_seconds": 1.0103646000061417,
+  "_usage": {
+   "queue_time": 0.32312898,
+   "prompt_tokens": 457,
+   "prompt_time": 0.044227469,
+   "completion_tokens": 299,
+   "completion_time": 0.329419865,
+   "total_tokens": 756,
+   "total_time": 0.373647334,
+   "completion_tokens_details": {
+    "reasoning_tokens": 234
+   }
+  }
+ },
+ "8": {
+  "age": 57,
+  "sex": "male",
+  "conditions": [
+   "CLL",
+   "Richter's transformation"
+  ],
+  "query": "Richter's transformation in chronic lymphocytic leukemia",
+  "_seconds": 0.8491254999971716,
+  "_usage": {
+   "queue_time": 0.156631668,
+   "prompt_tokens": 471,
+   "prompt_time": 0.02304062,
+   "completion_tokens": 319,
+   "completion_time": 0.365388399,
+   "total_tokens": 790,
+   "total_time": 0.388429019,
+   "completion_tokens_details": {
+    "reasoning_tokens": 277
+   }
+  }
+ },
+ "9": {
+  "age": 41,
+  "sex": "male",
+  "conditions": [
+   "epilepsy",
+   "severe intellectual disability",
+   "congestive heart failure",
+   "depression",
+   "anoxic brain injury",
+   "left temporal lobe atrophy"
+  ],
+  "query": "epilepsy AND severe intellectual disability AND congestive heart failure",
+  "_seconds": 1.0423563999938779,
+  "_usage": {
+   "queue_time": 0.322941954,
+   "prompt_tokens": 405,
+   "prompt_time": 0.153003704,
+   "completion_tokens": 206,
+   "completion_time": 0.225854617,
+   "total_tokens": 611,
+   "total_time": 0.378858321,
+   "completion_tokens_details": {
+    "reasoning_tokens": 140
+   }
+  }
+ },
+ "10": {
+  "age": 22,
+  "sex": "female",
+  "conditions": [
+   "systemic mastocytosis",
+   "mast cell activation syndrome",
+   "aspirin intolerance",
+   "high serum tryptase",
+   "flaring episodes",
+   "steroid taper"
+  ],
+  "query": "systemic mastocytosis with high tryptase and aspirin intolerance",
+  "_seconds": 1.3872769000008702,
+  "_usage": {
+   "queue_time": 0.36982099,
+   "prompt_tokens": 395,
+   "prompt_time": 0.023759786,
+   "completion_tokens": 379,
+   "completion_time": 0.396119245,
+   "total_tokens": 774,
+   "total_time": 0.419879031,
+   "completion_tokens_details": {
+    "reasoning_tokens": 313
+   }
+  }
+ },
+ "11": {
+  "age": 75,
+  "sex": "male",
+  "conditions": [
+   "metastatic papillary thyroid cancer",
+   "dysphagia",
+   "weight loss",
+   "esophageal obstruction",
+   "radiation-induced esophagitis",
+   "high bleed risk"
+  ],
+  "query": "metastatic papillary thyroid cancer with dysphagia and weight loss",
+  "_seconds": 1.0914531999878818,
+  "_usage": {
+   "queue_time": 0.376463522,
+   "prompt_tokens": 328,
+   "prompt_time": 0.022224224,
+   "completion_tokens": 345,
+   "completion_time": 0.369683349,
+   "total_tokens": 673,
+   "total_time": 0.391907573,
+   "completion_tokens_details": {
+    "reasoning_tokens": 275
+   }
+  }
+ },
+ "12": {
+  "age": 34,
+  "sex": "female",
+  "conditions": [
+   "severe mitral valve prolapse with regurgitation",
+   "Marfan syndrome",
+   "obesity",
+   "hypertension",
+   "gastric reflux disease",
+   "gestational diabetes mellitus"
+  ],
+  "query": "severe mitral valve prolapse with regurgitation Marfan syndrome obesity hypertension",
+  "_seconds": 0.8809871999983443,
+  "_usage": {
+   "queue_time": 0.232668877,
+   "prompt_tokens": 307,
+   "prompt_time": 0.017477673,
+   "completion_tokens": 301,
+   "completion_time": 0.322609679,
+   "total_tokens": 608,
+   "total_time": 0.340087352,
+   "completion_tokens_details": {
+    "reasoning_tokens": 229
+   }
+  }
+ },
+ "13": {
+  "age": 62,
+  "sex": "male",
+  "conditions": [
+   "Recurrent urinary tract infections in neurogenic bladder with suprapubic catheter",
+   "Neurogenic bladder",
+   "Indwelling suprapubic catheter",
+   "Antibiotic-resistant urinary tract infections (Klebsiella/Pseudomonas)",
+   "Systemic lupus erythematosus (SLE) with anti-dsDNA",
+   "Diabetes mellitus type 1 (insulin dependent)"
+  ],
+  "query": "Recurrent urinary tract infections in neurogenic bladder with suprapubic catheter and antibiotic-resistant organisms in an immunocompromised diabetic patient",
+  "_seconds": 3.2525901999906637,
+  "_usage": {
+   "queue_time": 0.506830906,
+   "prompt_tokens": 435,
+   "prompt_time": 0.025842528,
+   "completion_tokens": 1003,
+   "completion_time": 1.070637273,
+   "total_tokens": 1438,
+   "total_time": 1.096479801,
+   "completion_tokens_details": {
+    "reasoning_tokens": 877
+   }
+  }
+ },
+ "14": {
+  "age": 70,
+  "sex": "male",
+  "conditions": [
+   "COPD",
+   "obesity hypoventilation syndrome",
+   "congestive heart failure",
+   "obstructive sleep apnea",
+   "schizophrenia",
+   "diabetes type 2"
+  ],
+  "query": "COPD exacerbation hypoxemia obesity hypoventilation syndrome",
+  "_seconds": 1.0759169000084512,
+  "_usage": {
+   "queue_time": 0.370067107,
+   "prompt_tokens": 499,
+   "prompt_time": 0.024817571,
+   "completion_tokens": 296,
+   "completion_time": 0.328981812,
+   "total_tokens": 795,
+   "total_time": 0.353799383,
+   "completion_tokens_details": {
+    "reasoning_tokens": 225
+   }
+  }
+ },
+ "15": {
+  "age": 70,
+  "sex": "female",
+  "conditions": [
+   "pancreatic adenocarcinoma",
+   "infected diverticular abscess",
+   "chronic kidney disease",
+   "coronary artery disease",
+   "atrial fibrillation",
+   "hypothyroidism"
+  ],
+  "query": "pancreatic adenocarcinoma with infected diverticular abscess and chronic kidney disease",
+  "_seconds": 0.8653078000061214,
+  "_usage": {
+   "queue_time": 0.157457055,
+   "prompt_tokens": 526,
+   "prompt_time": 0.027058845,
+   "completion_tokens": 370,
+   "completion_time": 0.375321197,
+   "total_tokens": 896,
+   "total_time": 0.402380042,
+   "completion_tokens_details": {
+    "reasoning_tokens": 294
+   }
+  }
+ },
+ "16": {
+  "age": 79,
+  "sex": "female",
+  "conditions": [
+   "pulmonary hypertension",
+   "diastolic congestive heart failure",
+   "COPD",
+   "chronic hypoxemia",
+   "atrial septal defect",
+   "obstructive sleep apnea"
+  ],
+  "query": "pulmonary hypertension COPD diastolic congestive heart failure chronic hypoxemia atrial septal defect",
+  "_seconds": 1.3002737000060733,
+  "_usage": {
+   "queue_time": 0.369777351,
+   "prompt_tokens": 476,
+   "prompt_time": 0.023265525,
+   "completion_tokens": 286,
+   "completion_time": 0.307808379,
+   "total_tokens": 762,
+   "total_time": 0.331073904,
+   "completion_tokens_details": {
+    "reasoning_tokens": 209
+   }
+  }
+ },
+ "17": {
+  "age": 64,
+  "sex": "female",
+  "conditions": [
+   "multiple myeloma",
+   "systemic amyloidosis",
+   "end-stage renal disease on hemodialysis",
+   "hypercalcemia",
+   "allogeneic transplant",
+   "recurrent disease"
+  ],
+  "query": "multiple myeloma with systemic amyloidosis and end-stage renal disease on hemodialysis",
+  "_seconds": 0.8478787000058219,
+  "_usage": {
+   "queue_time": 0.156706215,
+   "prompt_tokens": 344,
+   "prompt_time": 0.018987385,
+   "completion_tokens": 348,
+   "completion_time": 0.357802776,
+   "total_tokens": 692,
+   "total_time": 0.376790161,
+   "completion_tokens_details": {
+    "reasoning_tokens": 271
+   }
+  }
+ },
+ "18": {
+  "age": 78,
+  "sex": "male",
+  "conditions": [
+   "bulbar urethral stricture",
+   "benign prostatic hyperplasia",
+   "post-suprapubic prostatectomy",
+   "urinary retention",
+   "catheterization difficulty",
+   "high post-void residual"
+  ],
+  "query": "bulbar urethral stricture in a 78-year-old male with BPH and post-suprapubic prostatectomy history",
+  "_seconds": 1.8526833000069018,
+  "_usage": {
+   "queue_time": 0.154366913,
+   "prompt_tokens": 360,
+   "prompt_time": 0.026808576,
+   "completion_tokens": 336,
+   "completion_time": 0.370584704,
+   "total_tokens": 696,
+   "total_time": 0.39739328,
+   "completion_tokens_details": {
+    "reasoning_tokens": 248
+   }
+  }
+ },
+ "19": {
+  "age": 65,
+  "sex": "male",
+  "conditions": [
+   "ventricular tachycardia",
+   "coronary artery disease",
+   "prior myocardial infarction",
+   "hypertension",
+   "hyperlipidemia",
+   "syncope"
+  ],
+  "query": "ventricular tachycardia in patient with coronary artery disease and prior myocardial infarction",
+  "_seconds": 1.2412733000091976,
+  "_usage": {
+   "queue_time": 0.285934637,
+   "prompt_tokens": 384,
+   "prompt_time": 0.024704894,
+   "completion_tokens": 298,
+   "completion_time": 0.326541237,
+   "total_tokens": 682,
+   "total_time": 0.351246131,
+   "completion_tokens_details": {
+    "reasoning_tokens": 226
+   }
+  }
+ },
+ "20": {
+  "age": 35,
+  "sex": "female",
+  "conditions": [
+   "acromegaly",
+   "hyperandrogenism",
+   "macroadenoma",
+   "menstrual irregularity",
+   "nipple discharge",
+   "snoring"
+  ],
+  "query": "acromegaly with hyperandrogenism and macroadenoma in a 35-year-old woman",
+  "_seconds": 1.114275700005237,
+  "_usage": {
+   "queue_time": 0.371204685,
+   "prompt_tokens": 391,
+   "prompt_time": 0.022495573,
+   "completion_tokens": 374,
+   "completion_time": 0.412081784,
+   "total_tokens": 765,
+   "total_time": 0.434577357,
+   "completion_tokens_details": {
+    "reasoning_tokens": 304
+   }
+  }
+ },
+ "21": {
+  "age": 57,
+  "sex": "male",
+  "conditions": [
+   "acute pancreatitis",
+   "alcoholic pancreatitis",
+   "severe acute pancreatitis",
+   "hyperglycemia",
+   "leukocytosis",
+   "high CRP"
+  ],
+  "query": "acute pancreatitis alcohol use hyperglycemia",
+  "_seconds": 1.5206485999951838,
+  "_usage": {
+   "queue_time": 0.260267013,
+   "prompt_tokens": 379,
+   "prompt_time": 0.022542708,
+   "completion_tokens": 550,
+   "completion_time": 0.664281216,
+   "total_tokens": 929,
+   "total_time": 0.686823924,
+   "completion_tokens_details": {
+    "reasoning_tokens": 489
+   }
+  }
+ },
+ "22": {
+  "age": 31,
+  "sex": "female",
+  "conditions": [
+   "acute appendicitis",
+   "right lower quadrant pain",
+   "abdominal pain",
+   "leukocytosis"
+  ],
+  "query": "Acute appendicitis with leukocytosis and right lower quadrant pain",
+  "_seconds": 1.0328314999933355,
+  "_usage": {
+   "queue_time": 0.369814438,
+   "prompt_tokens": 354,
+   "prompt_time": 0.02001315,
+   "completion_tokens": 314,
+   "completion_time": 0.352777908,
+   "total_tokens": 668,
+   "total_time": 0.372791058,
+   "completion_tokens_details": {
+    "reasoning_tokens": 257
+   }
+  }
+ },
+ "23": {
+  "age": 39,
+  "sex": "male",
+  "conditions": [
+   "occupational asthma",
+   "uncontrolled asthma",
+   "seasonal allergic rhinitis"
+  ],
+  "query": "occupational asthma with seasonal allergic rhinitis",
+  "_seconds": 0.8978700000006938,
+  "_usage": {
+   "queue_time": 0.311053941,
+   "prompt_tokens": 412,
+   "prompt_time": 0.022574829,
+   "completion_tokens": 269,
+   "completion_time": 0.285347892,
+   "total_tokens": 681,
+   "total_time": 0.307922721,
+   "completion_tokens_details": {
+    "reasoning_tokens": 223
+   }
+  }
+ },
+ "24": {
+  "age": 55,
+  "sex": "male",
+  "conditions": [
+   "Benign prostatic hyperplasia",
+   "Lower urinary tract symptoms",
+   "Urinary retention",
+   "Post-void residual",
+   "Urinary frequency",
+   "Urinary urgency"
+  ],
+  "query": "Benign prostatic hyperplasia with lower urinary tract symptoms and urinary retention",
+  "_seconds": 1.2725347999949008,
+  "_usage": {
+   "queue_time": 0.409561273,
+   "prompt_tokens": 445,
+   "prompt_time": 0.096278235,
+   "completion_tokens": 468,
+   "completion_time": 0.492194804,
+   "total_tokens": 913,
+   "total_time": 0.588473039,
+   "completion_tokens_details": {
+    "reasoning_tokens": 401
+   }
+  }
+ },
+ "25": {
+  "age": 42,
+  "sex": "female",
+  "conditions": [
+   "HER2-positive breast cancer",
+   "node-positive breast cancer",
+   "postmenopausal",
+   "smoker",
+   "alcohol use",
+   "lumpectomy with clear margins"
+  ],
+  "query": "HER2-positive breast cancer node-positive postmenopausal",
+  "_seconds": 0.874440700004925,
+  "_usage": {
+   "queue_time": 0.246867658,
+   "prompt_tokens": 357,
+   "prompt_time": 0.023983674,
+   "completion_tokens": 303,
+   "completion_time": 0.334496222,
+   "total_tokens": 660,
+   "total_time": 0.358479896,
+   "completion_tokens_details": {
+    "reasoning_tokens": 238
+   }
+  }
+ },
+ "26": {
+  "age": 45,
+  "sex": "female",
+  "conditions": [
+   "acute cholecystitis",
+   "gallstones",
+   "biliary sludge",
+   "hypercholesterolemia"
+  ],
+  "query": "acute cholecystitis with gallstones and biliary sludge",
+  "_seconds": 1.0457547999976669,
+  "_usage": {
+   "queue_time": 0.370339148,
+   "prompt_tokens": 420,
+   "prompt_time": 0.036996009,
+   "completion_tokens": 347,
+   "completion_time": 0.388155995,
+   "total_tokens": 767,
+   "total_time": 0.425152004,
+   "completion_tokens_details": {
+    "reasoning_tokens": 289
+   }
+  }
+ },
+ "27": {
+  "age": 53,
+  "sex": "male",
+  "conditions": [
+   "chronic hepatitis C",
+   "chronic viral hepatitis",
+   "interferon therapy",
+   "ribavirin therapy",
+   "direct-acting antiviral therapy"
+  ],
+  "query": "chronic hepatitis C AND interferon therapy AND ribavirin therapy AND direct-acting antiviral therapy",
+  "_seconds": 1.7470283000002382,
+  "_usage": {
+   "queue_time": 0.369909955,
+   "prompt_tokens": 406,
+   "prompt_time": 0.029186644,
+   "completion_tokens": 922,
+   "completion_time": 1.069979368,
+   "total_tokens": 1328,
+   "total_time": 1.099166012,
+   "completion_tokens_details": {
+    "reasoning_tokens": 853
+   }
+  }
+ },
+ "28": {
+  "age": 60,
+  "sex": "male",
+  "conditions": [
+   "COPD exacerbation",
+   "obesity",
+   "smoking",
+   "BPH"
+  ],
+  "query": "COPD exacerbation in obese smoker",
+  "_seconds": 1.013319199992111,
+  "_usage": {
+   "queue_time": 0.37629306,
+   "prompt_tokens": 383,
+   "prompt_time": 0.034588407,
+   "completion_tokens": 321,
+   "completion_time": 0.359457086,
+   "total_tokens": 704,
+   "total_time": 0.394045493,
+   "completion_tokens_details": {
+    "reasoning_tokens": 276
+   }
+  }
+ },
+ "29": {
+  "age": 24,
+  "sex": "male",
+  "conditions": [
+   "Type 1 diabetes",
+   "Diabetic ketoacidosis",
+   "Hyperglycemia",
+   "Insulin deficiency",
+   "Homelessness"
+  ],
+  "query": "Type 1 diabetes with hyperglycemia and risk of diabetic ketoacidosis due to insulin deficiency",
+  "_seconds": 0.8110961000056705,
+  "_usage": {
+   "queue_time": 0.156929781,
+   "prompt_tokens": 514,
+   "prompt_time": 0.030576098,
+   "completion_tokens": 336,
+   "completion_time": 0.345085961,
+   "total_tokens": 850,
+   "total_time": 0.375662059,
+   "completion_tokens_details": {
+    "reasoning_tokens": 270
+   }
+  }
+ },
+ "30": {
+  "age": 33,
+  "sex": "female",
+  "conditions": [
+   "Hashimoto's thyroiditis",
+   "hypothyroidism",
+   "obesity",
+   "menstrual irregularities"
+  ],
+  "query": "Hashimoto's thyroiditis with hypothyroidism, obesity, and menstrual irregularities",
+  "_seconds": 1.1478287000063574,
+  "_usage": {
+   "queue_time": 0.316437444,
+   "prompt_tokens": 378,
+   "prompt_time": 0.022924023,
+   "completion_tokens": 503,
+   "completion_time": 0.537850196,
+   "total_tokens": 881,
+   "total_time": 0.560774219,
+   "completion_tokens_details": {
+    "reasoning_tokens": 445
+   }
+  }
+ },
+ "31": {
+  "age": 37,
+  "sex": "female",
+  "conditions": [
+   "Cervical cancer stage 1B",
+   "HPV 16 infection"
+  ],
+  "query": "Cervical cancer stage 1B AND HPV 16 positive",
+  "_seconds": 1.2596883999940474,
+  "_usage": {
+   "queue_time": 0.401324192,
+   "prompt_tokens": 277,
+   "prompt_time": 0.019684386,
+   "completion_tokens": 571,
+   "completion_time": 0.598347975,
+   "total_tokens": 848,
+   "total_time": 0.618032361,
+   "completion_tokens_details": {
+    "reasoning_tokens": 519
+   }
+  }
+ },
+ "32": {
+  "age": 17,
+  "sex": "male",
+  "conditions": [
+   "Hemolytic Uremic Syndrome",
+   "Acute Kidney Injury",
+   "Microangiopathic Hemolytic Anemia",
+   "Thrombocytopenia",
+   "Severe Gastroenteritis",
+   "Acute Liver Injury"
+  ],
+  "query": "Hemolytic Uremic Syndrome with acute kidney injury and microangiopathic hemolytic anemia in a 17-year-old male",
+  "_seconds": 1.272654500004137,
+  "_usage": {
+   "queue_time": 0.367564963,
+   "prompt_tokens": 393,
+   "prompt_time": 0.019179325,
+   "completion_tokens": 475,
+   "completion_time": 0.533050101,
+   "total_tokens": 868,
+   "total_time": 0.552229426,
+   "completion_tokens_details": {
+    "reasoning_tokens": 386
+   }
+  }
+ },
+ "33": {
+  "age": 42,
+  "sex": "female",
+  "conditions": [
+   "irregular menstrual cycle"
+  ],
+  "query": "irregular menstrual cycle",
+  "_seconds": 0.9248556999955326,
+  "_usage": {
+   "queue_time": 0.249110267,
+   "prompt_tokens": 315,
+   "prompt_time": 0.021231832,
+   "completion_tokens": 292,
+   "completion_time": 0.326308448,
+   "total_tokens": 607,
+   "total_time": 0.34754028,
+   "completion_tokens_details": {
+    "reasoning_tokens": 259
+   }
+  }
+ },
+ "34": {
+  "age": 47,
+  "sex": "female",
+  "conditions": [
+   "Major Depressive Disorder",
+   "Postmenopausal Depression",
+   "Weight Loss",
+   "Appetite Loss",
+   "Digestive Issues",
+   "Caregiver Stress"
+  ],
+  "query": "Major Depressive Disorder in a 47-year-old postmenopausal woman with weight loss, appetite loss, digestive issues, and caregiver stress",
+  "_seconds": 1.2180042999971192,
+  "_usage": {
+   "queue_time": 0.367562013,
+   "prompt_tokens": 396,
+   "prompt_time": 0.022275885,
+   "completion_tokens": 530,
+   "completion_time": 0.554448178,
+   "total_tokens": 926,
+   "total_time": 0.576724063,
+   "completion_tokens_details": {
+    "reasoning_tokens": 452
+   }
+  }
+ },
+ "35": {
+  "age": 15,
+  "sex": "female",
+  "conditions": [
+   "migraine",
+   "menstrual migraine",
+   "adolescent migraine"
+  ],
+  "query": "migraine AND menstrual migraine",
+  "_seconds": 1.0476989000017056,
+  "_usage": {
+   "queue_time": 0.369422581,
+   "prompt_tokens": 363,
+   "prompt_time": 0.017584648,
+   "completion_tokens": 330,
+   "completion_time": 0.334794899,
+   "total_tokens": 693,
+   "total_time": 0.352379547,
+   "completion_tokens_details": {
+    "reasoning_tokens": 290
+   }
+  }
+ },
+ "36": {
+  "age": 32,
+  "sex": "female",
+  "conditions": [
+   "obesity",
+   "sleep apnea",
+   "PCOS",
+   "low HDL",
+   "hypertension"
+  ],
+  "query": "obesity AND sleep apnea AND PCOS",
+  "_seconds": 1.045005600011791,
+  "_usage": {
+   "queue_time": 0.154730235,
+   "prompt_tokens": 384,
+   "prompt_time": 0.02002259,
+   "completion_tokens": 560,
+   "completion_time": 0.600603038,
+   "total_tokens": 944,
+   "total_time": 0.620625628,
+   "completion_tokens_details": {
+    "reasoning_tokens": 513
+   }
+  }
+ },
+ "37": {
+  "age": 20,
+  "sex": "female",
+  "conditions": [
+   "Relapsing Remitting Multiple Sclerosis",
+   "brainstem lesion",
+   "cerebral hemisphere lesion",
+   "lower extremity weakness",
+   "balance disorder",
+   "facial weakness"
+  ],
+  "query": "Relapsing Remitting Multiple Sclerosis with brainstem and cerebral hemisphere lesions and lower extremity weakness",
+  "_seconds": 1.3346811999945203,
+  "_usage": {
+   "queue_time": 0.370228563,
+   "prompt_tokens": 384,
+   "prompt_time": 0.018874735,
+   "completion_tokens": 617,
+   "completion_time": 0.658015807,
+   "total_tokens": 1001,
+   "total_time": 0.676890542,
+   "completion_tokens_details": {
+    "reasoning_tokens": 542
+   }
+  }
+ },
+ "38": {
+  "age": 35,
+  "sex": "female",
+  "conditions": [
+   "myasthenia gravis"
+  ],
+  "query": "myasthenia gravis with diplopia and upper limb weakness",
+  "_seconds": 1.2043932999949902,
+  "_usage": {
+   "queue_time": 0.154780299,
+   "prompt_tokens": 392,
+   "prompt_time": 0.024843736,
+   "completion_tokens": 650,
+   "completion_time": 0.706450306,
+   "total_tokens": 1042,
+   "total_time": 0.731294042,
+   "completion_tokens_details": {
+    "reasoning_tokens": 606
+   }
+  }
+ },
+ "39": {
+  "age": 3,
+  "sex": "female",
+  "conditions": [
+   "neonatal jaundice",
+   "hyperbilirubinemia",
+   "neonatal cholestasis",
+   "neonatal liver dysfunction",
+   "phototherapy"
+  ],
+  "query": "neonatal jaundice with hyperbilirubinemia and neonatal cholestasis in a 3\u2011day\u2011old infant requiring phototherapy",
+  "_seconds": 1.572721399992588,
+  "_usage": {
+   "queue_time": 0.369676514,
+   "prompt_tokens": 475,
+   "prompt_time": 0.042417473,
+   "completion_tokens": 806,
+   "completion_time": 0.885658972,
+   "total_tokens": 1281,
+   "total_time": 0.928076445,
+   "completion_tokens_details": {
+    "reasoning_tokens": 726
+   }
+  }
+ },
+ "40": {
+  "age": 60,
+  "sex": "male",
+  "conditions": [
+   "Paget's disease of bone",
+   "jaw involvement",
+   "bone pain",
+   "headache",
+   "difficulty chewing",
+   "high alkaline phosphatase"
+  ],
+  "query": "Paget's disease of bone with jaw involvement and bone pain",
+  "_seconds": 1.2754216000030283,
+  "_usage": {
+   "queue_time": 0.376472266,
+   "prompt_tokens": 358,
+   "prompt_time": 0.021517042,
+   "completion_tokens": 526,
+   "completion_time": 0.56644984,
+   "total_tokens": 884,
+   "total_time": 0.587966882,
+   "completion_tokens_details": {
+    "reasoning_tokens": 465
+   }
+  }
+ },
+ "41": {
+  "age": 57,
+  "sex": "male",
+  "conditions": [
+   "Parkinson's disease",
+   "hypertension",
+   "hypercholesterolemia"
+  ],
+  "query": "Parkinson's disease with hypertension and hypercholesterolemia",
+  "_seconds": 1.0336984000023222,
+  "_usage": {
+   "queue_time": 0.283468086,
+   "prompt_tokens": 365,
+   "prompt_time": 0.020871145,
+   "completion_tokens": 424,
+   "completion_time": 0.455097956,
+   "total_tokens": 789,
+   "total_time": 0.475969101,
+   "completion_tokens_details": {
+    "reasoning_tokens": 374
+   }
+  }
+ },
+ "42": {
+  "age": 19,
+  "sex": "female",
+  "conditions": [
+   "preeclampsia",
+   "gestational hypertension",
+   "proteinuria",
+   "headache",
+   "edema",
+   "fatigue"
+  ],
+  "query": "preeclampsia with gestational hypertension and proteinuria",
+  "_seconds": 1.0283819000032963,
+  "_usage": {
+   "queue_time": 0.401984563,
+   "prompt_tokens": 481,
+   "prompt_time": 0.035382133,
+   "completion_tokens": 264,
+   "completion_time": 0.280377793,
+   "total_tokens": 745,
+   "total_time": 0.315759926,
+   "completion_tokens_details": {
+    "reasoning_tokens": 206
+   }
+  }
+ },
+ "43": {
+  "age": 60,
+  "sex": "female",
+  "conditions": [
+   "Clostridium difficile infection",
+   "Severe Clostridium difficile infection",
+   "Sepsis",
+   "Antibiotic-associated diarrhea",
+   "Aspiration pneumonia",
+   "Hypotension"
+  ],
+  "query": "Severe Clostridium difficile infection with sepsis, antibiotic-associated diarrhea, and hypotension",
+  "_seconds": 1.2229423000098905,
+  "_usage": {
+   "queue_time": 0.369943689,
+   "prompt_tokens": 315,
+   "prompt_time": 0.016577879,
+   "completion_tokens": 540,
+   "completion_time": 0.557043085,
+   "total_tokens": 855,
+   "total_time": 0.573620964,
+   "completion_tokens_details": {
+    "reasoning_tokens": 467
+   }
+  }
+ },
+ "44": {
+  "age": 14,
+  "sex": "male",
+  "conditions": [
+   "scoliosis",
+   "back pain",
+   "leg pain",
+   "shoulder imbalance",
+   "activity limitation"
+  ],
+  "query": "scoliosis with back pain and leg pain",
+  "_seconds": 0.9398542999988422,
+  "_usage": {
+   "queue_time": 0.285749276,
+   "prompt_tokens": 342,
+   "prompt_time": 0.019226675,
+   "completion_tokens": 322,
+   "completion_time": 0.348586382,
+   "total_tokens": 664,
+   "total_time": 0.367813057,
+   "completion_tokens_details": {
+    "reasoning_tokens": 272
+   }
+  }
+ },
+ "45": {
+  "age": 34,
+  "sex": "male",
+  "conditions": [
+   "Sickle cell disease",
+   "Acute pain crisis",
+   "Opioid refractory pain",
+   "Iron overload",
+   "Anemia"
+  ],
+  "query": "Sickle cell disease acute pain crisis refractory to opioids",
+  "_seconds": 1.0654109000024619,
+  "_usage": {
+   "queue_time": 0.369602933,
+   "prompt_tokens": 434,
+   "prompt_time": 0.030931225,
+   "completion_tokens": 343,
+   "completion_time": 0.372182107,
+   "total_tokens": 777,
+   "total_time": 0.403113332,
+   "completion_tokens_details": {
+    "reasoning_tokens": 286
+   }
+  }
+ },
+ "46": {
+  "age": 30,
+  "sex": "male",
+  "conditions": [
+   "Pulmonary tuberculosis",
+   "Cavitary pulmonary tuberculosis",
+   "Drug-sensitive tuberculosis"
+  ],
+  "query": "Pulmonary tuberculosis with cavitary lesion and drug-sensitive Mycobacterium tuberculosis",
+  "_seconds": 0.8135691999923438,
+  "_usage": {
+   "queue_time": 0.080903431,
+   "prompt_tokens": 480,
+   "prompt_time": 0.057622725,
+   "completion_tokens": 336,
+   "completion_time": 0.390281806,
+   "total_tokens": 816,
+   "total_time": 0.447904531,
+   "completion_tokens_details": {
+    "reasoning_tokens": 283
+   }
+  }
+ },
+ "47": {
+  "age": 62,
+  "sex": "male",
+  "conditions": [
+   "acute ischemic stroke",
+   "hypertension",
+   "hyperlipidemia",
+   "hypothyroidism"
+  ],
+  "query": "Acute ischemic stroke with hypertension, hyperlipidemia, and hypothyroidism",
+  "_seconds": 1.1669947000045795,
+  "_usage": {
+   "queue_time": 0.157676715,
+   "prompt_tokens": 474,
+   "prompt_time": 0.029515779,
+   "completion_tokens": 628,
+   "completion_time": 0.701033734,
+   "total_tokens": 1102,
+   "total_time": 0.730549513,
+   "completion_tokens_details": {
+    "reasoning_tokens": 570
+   }
+  }
+ },
+ "48": {
+  "age": 41,
+  "sex": "male",
+  "conditions": [
+   "Tinea pedis",
+   "Athlete's foot",
+   "Dermatophyte infection",
+   "Foot scaling",
+   "Foot fissuring",
+   "Foot skin infection"
+  ],
+  "query": "Tinea pedis with foot scaling and fissuring",
+  "_seconds": 1.217089500001748,
+  "_usage": {
+   "queue_time": 0.155191202,
+   "prompt_tokens": 380,
+   "prompt_time": 0.019888443,
+   "completion_tokens": 677,
+   "completion_time": 0.754015901,
+   "total_tokens": 1057,
+   "total_time": 0.773904344,
+   "completion_tokens_details": {
+    "reasoning_tokens": 616
+   }
+  }
+ },
+ "49": {
+  "age": 12,
+  "sex": "female",
+  "conditions": [
+   "Turner syndrome",
+   "short stature",
+   "delayed puberty",
+   "developmental delay",
+   "obesity",
+   "mental retardation"
+  ],
+  "query": "Turner syndrome with short stature, delayed puberty, obesity, and developmental delay",
+  "_seconds": 0.9569686000031652,
+  "_usage": {
+   "queue_time": 0.375263236,
+   "prompt_tokens": 314,
+   "prompt_time": 0.019892852,
+   "completion_tokens": 272,
+   "completion_time": 0.286645128,
+   "total_tokens": 586,
+   "total_time": 0.30653798,
+   "completion_tokens_details": {
+    "reasoning_tokens": 211
+   }
+  }
+ },
+ "50": {
+  "age": 5,
+  "sex": "male",
+  "conditions": [
+   "undescended testis",
+   "abdominal undescended testis",
+   "non-palpable testis",
+   "right-sided cryptorchidism"
+  ],
+  "query": "undescended testis abdominal non-palpable right-sided",
+  "_seconds": 1.1955660999956308,
+  "_usage": {
+   "queue_time": 0.369309806,
+   "prompt_tokens": 359,
+   "prompt_time": 0.018913432,
+   "completion_tokens": 447,
+   "completion_time": 0.488289006,
+   "total_tokens": 806,
+   "total_time": 0.507202438,
+   "completion_tokens_details": {
+    "reasoning_tokens": 383
+   }
+  }
+ },
+ "51": {
+  "age": 25,
+  "sex": "female",
+  "conditions": [
+   "acute pyelonephritis",
+   "urinary tract infection",
+   "pregnancy",
+   "gestational age 24 weeks",
+   "fever",
+   "flank pain"
+  ],
+  "query": "Acute pyelonephritis in pregnant women at 24 weeks gestation with fever and flank pain",
+  "_seconds": 1.452522699997644,
+  "_usage": {
+   "queue_time": 0.283446643,
+   "prompt_tokens": 383,
+   "prompt_time": 0.023879398,
+   "completion_tokens": 777,
+   "completion_time": 0.860824929,
+   "total_tokens": 1160,
+   "total_time": 0.884704327,
+   "completion_tokens_details": {
+    "reasoning_tokens": 703
+   }
+  }
+ },
+ "52": {
+  "age": 34,
+  "sex": "male",
+  "conditions": [
+   "cholera",
+   "severe dehydration",
+   "hypokalemia",
+   "acute watery diarrhea",
+   "shock",
+   "electrolyte imbalance"
+  ],
+  "query": "Cholera with severe dehydration, hypokalemia, and shock",
+  "_seconds": 1.230138499988243,
+  "_usage": {
+   "queue_time": 0.451287034,
+   "prompt_tokens": 381,
+   "prompt_time": 0.031612164,
+   "completion_tokens": 281,
+   "completion_time": 0.340999041,
+   "total_tokens": 662,
+   "total_time": 0.372611205,
+   "completion_tokens_details": {
+    "reasoning_tokens": 222
+   }
+  }
+ },
+ "53": {
+  "age": 34,
+  "sex": "female",
+  "conditions": [
+   "vitamin D deficiency",
+   "bone pain",
+   "joint pain",
+   "osteomalacia"
+  ],
+  "query": "vitamin D deficiency bone pain joint pain",
+  "_seconds": 1.0284294000011869,
+  "_usage": {
+   "queue_time": 0.369794719,
+   "prompt_tokens": 307,
+   "prompt_time": 0.022447739,
+   "completion_tokens": 288,
+   "completion_time": 0.314809639,
+   "total_tokens": 595,
+   "total_time": 0.337257378,
+   "completion_tokens_details": {
+    "reasoning_tokens": 241
+   }
+  }
+ },
+ "54": {
+  "age": 57,
+  "sex": "male",
+  "conditions": [
+   "Granulomatosis with polyangiitis",
+   "Pulmonary granulomatous disease",
+   "MPO-ANCA positivity",
+   "High disease activity (BVAS >4)",
+   "Weight loss",
+   "Persistent dry cough"
+  ],
+  "query": "Granulomatosis with polyangiitis with pulmonary involvement and high MPO-ANCA positivity",
+  "_seconds": 0.965990899989265,
+  "_usage": {
+   "queue_time": 0.154593031,
+   "prompt_tokens": 466,
+   "prompt_time": 0.027657987,
+   "completion_tokens": 435,
+   "completion_time": 0.45788701,
+   "total_tokens": 901,
+   "total_time": 0.485544997,
+   "completion_tokens_details": {
+    "reasoning_tokens": 351
+   }
+  }
+ },
+ "55": {
+  "age": 22,
+  "sex": "male",
+  "conditions": [
+   "Wilson disease",
+   "tremor",
+   "hepatic dysfunction",
+   "neuropsychiatric symptoms",
+   "hypotonia",
+   "aggressive behavior"
+  ],
+  "query": "Wilson disease with tremor, hepatic dysfunction, and neuropsychiatric symptoms",
+  "_seconds": 1.2314271000068402,
+  "_usage": {
+   "queue_time": 0.369037909,
+   "prompt_tokens": 365,
+   "prompt_time": 0.022211947,
+   "completion_tokens": 481,
+   "completion_time": 0.494770366,
+   "total_tokens": 846,
+   "total_time": 0.516982313,
+   "completion_tokens_details": {
+    "reasoning_tokens": 416
+   }
+  }
+ },
+ "56": {
+  "age": 41,
+  "sex": "male",
+  "conditions": [
+   "Acromegaly",
+   "Pituitary adenoma",
+   "Residual pituitary tumor",
+   "Elevated IGF-1",
+   "Elevated GH"
+  ],
+  "query": "Acromegaly with residual pituitary tumor and elevated IGF-1",
+  "_seconds": 0.8030349000036949,
+  "_usage": {
+   "queue_time": 0.058937395,
+   "prompt_tokens": 324,
+   "prompt_time": 0.026378294,
+   "completion_tokens": 374,
+   "completion_time": 0.421073215,
+   "total_tokens": 698,
+   "total_time": 0.447451509,
+   "completion_tokens_details": {
+    "reasoning_tokens": 309
+   }
+  }
+ },
+ "57": {
+  "age": 41,
+  "sex": "female",
+  "conditions": [
+   "acute pancreatitis",
+   "gallstone pancreatitis",
+   "hyperglycemia",
+   "obesity",
+   "alcohol use"
+  ],
+  "query": "Acute pancreatitis with gallstone etiology and hyperglycemia in obese female",
+  "_seconds": 1.1494081999990158,
+  "_usage": {
+   "queue_time": 0.367297972,
+   "prompt_tokens": 402,
+   "prompt_time": 0.028288256,
+   "completion_tokens": 385,
+   "completion_time": 0.40703789,
+   "total_tokens": 787,
+   "total_time": 0.435326146,
+   "completion_tokens_details": {
+    "reasoning_tokens": 324
+   }
+  }
+ },
+ "58": {
+  "age": 17,
+  "sex": "male",
+  "conditions": [
+   "perforated appendicitis",
+   "acute appendicitis",
+   "peritonitis",
+   "abdominal sepsis",
+   "free fluid",
+   "phlegmon"
+  ],
+  "query": "perforated appendicitis with peritonitis and free fluid",
+  "_seconds": 1.1057650000002468,
+  "_usage": {
+   "queue_time": 0.366854451,
+   "prompt_tokens": 308,
+   "prompt_time": 0.019731727,
+   "completion_tokens": 315,
+   "completion_time": 0.341519492,
+   "total_tokens": 623,
+   "total_time": 0.361251219,
+   "completion_tokens_details": {
+    "reasoning_tokens": 250
+   }
+  }
+ },
+ "59": {
+  "age": 15,
+  "sex": "male",
+  "conditions": [
+   "severe asthma",
+   "uncontrolled asthma",
+   "steroid-resistant asthma",
+   "asthma exacerbation"
+  ],
+  "query": "severe asthma exacerbation with steroid-resistant asthma",
+  "_seconds": 1.0330970999930287,
+  "_usage": {
+   "queue_time": 0.247279992,
+   "prompt_tokens": 332,
+   "prompt_time": 0.01623255,
+   "completion_tokens": 353,
+   "completion_time": 0.439000344,
+   "total_tokens": 685,
+   "total_time": 0.455232894,
+   "completion_tokens_details": {
+    "reasoning_tokens": 301
+   }
+  }
+ },
+ "60": {
+  "age": 63,
+  "sex": "male",
+  "conditions": [
+   "acute urinary retention",
+   "benign prostatic hyperplasia",
+   "bladder outlet obstruction",
+   "urinary retention",
+   "urinary retention due to BPH"
+  ],
+  "query": "acute urinary retention AND benign prostatic hyperplasia AND bladder outlet obstruction",
+  "_seconds": 1.9819546999933664,
+  "_usage": {
+   "queue_time": 0.369809599,
+   "prompt_tokens": 428,
+   "prompt_time": 0.030472608,
+   "completion_tokens": 1205,
+   "completion_time": 1.263082045,
+   "total_tokens": 1633,
+   "total_time": 1.293554653,
+   "completion_tokens_details": {
+    "reasoning_tokens": 1140
+   }
+  }
+ },
+ "61": {
+  "age": 45,
+  "sex": "female",
+  "conditions": [
+   "HER2-positive metastatic breast cancer",
+   "invasive ductal carcinoma",
+   "lymph node metastasis",
+   "ER/PR negative",
+   "postmenopausal",
+   "3 cm tumor"
+  ],
+  "query": "HER2-positive metastatic breast cancer with lymph node metastasis and ER/PR negative status",
+  "_seconds": 0.8955183000070974,
+  "_usage": {
+   "queue_time": 0.28324077,
+   "prompt_tokens": 311,
+   "prompt_time": 0.01897499,
+   "completion_tokens": 288,
+   "completion_time": 0.307249681,
+   "total_tokens": 599,
+   "total_time": 0.326224671,
+   "completion_tokens_details": {
+    "reasoning_tokens": 214
+   }
+  }
+ },
+ "62": {
+  "age": 46,
+  "sex": "male",
+  "conditions": [
+   "Severe left internal carotid artery stenosis",
+   "Moderate right internal carotid artery stenosis",
+   "Hyperlipidemia (LDL 545 mg/dL)",
+   "Dizziness",
+   "Headaches",
+   "Family history of coronary artery disease"
+  ],
+  "query": "Severe left internal carotid artery stenosis with hyperlipidemia (LDL 545 mg/dL) and symptomatic dizziness, headaches, and moderate right internal carotid artery stenosis",
+  "_seconds": 1.6999297000002116,
+  "_usage": {
+   "queue_time": 0.346529952,
+   "prompt_tokens": 504,
+   "prompt_time": 0.083040586,
+   "completion_tokens": 780,
+   "completion_time": 0.927443772,
+   "total_tokens": 1284,
+   "total_time": 1.010484358,
+   "completion_tokens_details": {
+    "reasoning_tokens": 671
+   }
+  }
+ },
+ "63": {
+  "age": 54,
+  "sex": "female",
+  "conditions": [
+   "choledocholithiasis",
+   "cholelithiasis",
+   "acute cholecystitis",
+   "biliary colic",
+   "obesity",
+   "hypercholesterolemia"
+  ],
+  "query": "choledocholithiasis in obese female with hypercholesterolemia",
+  "_seconds": 1.1653109000035329,
+  "_usage": {
+   "queue_time": 0.367421061,
+   "prompt_tokens": 410,
+   "prompt_time": 0.028976557,
+   "completion_tokens": 386,
+   "completion_time": 0.425514713,
+   "total_tokens": 796,
+   "total_time": 0.45449127,
+   "completion_tokens_details": {
+    "reasoning_tokens": 315
+   }
+  }
+ },
+ "64": {
+  "age": 55,
+  "sex": "male",
+  "conditions": [
+   "Hepatitis C virus infection",
+   "Hepatitis B virus infection",
+   "Chronic viral hepatitis"
+  ],
+  "query": "Hepatitis C virus infection with Hepatitis B virus coinfection",
+  "_seconds": 0.7252912999974797,
+  "_usage": {
+   "queue_time": 0.053545981,
+   "prompt_tokens": 386,
+   "prompt_time": 0.025042956,
+   "completion_tokens": 302,
+   "completion_time": 0.33118318,
+   "total_tokens": 688,
+   "total_time": 0.356226136,
+   "completion_tokens_details": {
+    "reasoning_tokens": 246
+   }
+  }
+ },
+ "65": {
+  "age": 25,
+  "sex": "male",
+  "conditions": [
+   "cardiomyopathy",
+   "type 1 diabetes",
+   "heart failure (NYHA II)",
+   "mild dyspnea",
+   "hyperlipidemia"
+  ],
+  "query": "cardiomyopathy in type 1 diabetic patient with NYHA class II heart failure and mild dyspnea",
+  "_seconds": 1.0632362000033027,
+  "_usage": {
+   "queue_time": 0.246386316,
+   "prompt_tokens": 380,
+   "prompt_time": 0.022599401,
+   "completion_tokens": 410,
+   "completion_time": 0.457178417,
+   "total_tokens": 790,
+   "total_time": 0.479777818,
+   "completion_tokens_details": {
+    "reasoning_tokens": 335
+   }
+  }
+ },
+ "66": {
+  "age": 16,
+  "sex": "female",
+  "conditions": [
+   "Hashimoto thyroiditis",
+   "hypothyroidism",
+   "menstrual irregularities",
+   "weight gain",
+   "fatigue",
+   "adolescent female"
+  ],
+  "query": "Hashimoto thyroiditis with hypothyroidism and menstrual irregularities",
+  "_seconds": 0.9825108000077307,
+  "_usage": {
+   "queue_time": 0.312588502,
+   "prompt_tokens": 312,
+   "prompt_time": 0.020659886,
+   "completion_tokens": 316,
+   "completion_time": 0.340991164,
+   "total_tokens": 628,
+   "total_time": 0.36165105,
+   "completion_tokens_details": {
+    "reasoning_tokens": 256
+   }
+  }
+ },
+ "67": {
+  "age": 54,
+  "sex": "female",
+  "conditions": [
+   "Cervical intraepithelial neoplasia",
+   "HPV 16 infection",
+   "Smoking",
+   "Alcohol use",
+   "Menopause"
+  ],
+  "query": "Cervical intraepithelial neoplasia HPV 16 infection smoking",
+  "_seconds": 1.1823561999917729,
+  "_usage": {
+   "queue_time": 0.370605298,
+   "prompt_tokens": 268,
+   "prompt_time": 0.0138005,
+   "completion_tokens": 371,
+   "completion_time": 0.419003362,
+   "total_tokens": 639,
+   "total_time": 0.432803862,
+   "completion_tokens_details": {
+    "reasoning_tokens": 307
+   }
+  }
+ },
+ "68": {
+  "age": 23,
+  "sex": "male",
+  "conditions": [
+   "atypical hemolytic uremic syndrome",
+   "sepsis",
+   "acute kidney injury",
+   "respiratory failure",
+   "microangiopathic hemolytic anemia",
+   "thrombocytopenia"
+  ],
+  "query": "atypical hemolytic uremic syndrome with sepsis and acute kidney injury",
+  "_seconds": 1.1336439000006067,
+  "_usage": {
+   "queue_time": 0.246248689,
+   "prompt_tokens": 344,
+   "prompt_time": 0.023534678,
+   "completion_tokens": 428,
+   "completion_time": 0.474450268,
+   "total_tokens": 772,
+   "total_time": 0.497984946,
+   "completion_tokens_details": {
+    "reasoning_tokens": 350
+   }
+  }
+ },
+ "69": {
+  "age": 67,
+  "sex": "female",
+  "conditions": [
+   "Hypertension",
+   "Menopause"
+  ],
+  "query": "Hypertension and menopause",
+  "_seconds": 1.1382859000004828,
+  "_usage": {
+   "queue_time": 0.313496181,
+   "prompt_tokens": 291,
+   "prompt_time": 0.076475255,
+   "completion_tokens": 398,
+   "completion_time": 0.418035498,
+   "total_tokens": 689,
+   "total_time": 0.494510753,
+   "completion_tokens_details": {
+    "reasoning_tokens": 364
+   }
+  }
+ },
+ "70": {
+  "age": 46,
+  "sex": "female",
+  "conditions": [
+   "Major Depressive Disorder",
+   "Treatment-resistant depression",
+   "Menopause",
+   "Gastrointestinal symptoms",
+   "Low energy"
+  ],
+  "query": "Major Depressive Disorder with treatment-resistant depression and menopausal symptoms",
+  "_seconds": 1.1286586000060197,
+  "_usage": {
+   "queue_time": 0.300221318,
+   "prompt_tokens": 370,
+   "prompt_time": 0.047185398,
+   "completion_tokens": 440,
+   "completion_time": 0.469794853,
+   "total_tokens": 810,
+   "total_time": 0.516980251,
+   "completion_tokens_details": {
+    "reasoning_tokens": 384
+   }
+  }
+ },
+ "71": {
+  "age": 34,
+  "sex": "female",
+  "conditions": [
+   "obesity",
+   "obstructive sleep apnea",
+   "polycystic ovary syndrome",
+   "low HDL",
+   "metabolic syndrome"
+  ],
+  "query": "obesity with obstructive sleep apnea and polycystic ovary syndrome",
+  "_seconds": 1.2821817999938503,
+  "_usage": {
+   "queue_time": 0.367157835,
+   "prompt_tokens": 416,
+   "prompt_time": 0.022548423,
+   "completion_tokens": 563,
+   "completion_time": 0.585062382,
+   "total_tokens": 979,
+   "total_time": 0.607610805,
+   "completion_tokens_details": {
+    "reasoning_tokens": 500
+   }
+  }
+ },
+ "72": {
+  "age": 16,
+  "sex": "female",
+  "conditions": [
+   "myasthenia gravis",
+   "ocular myasthenia",
+   "upper limb weakness",
+   "anti-AChR antibody positive",
+   "refractory myasthenia gravis",
+   "positive SFEMG"
+  ],
+  "query": "refractory myasthenia gravis with ocular involvement and upper limb weakness, anti-AChR antibody positive, SFEMG positive",
+  "_seconds": 1.3858506999968085,
+  "_usage": {
+   "queue_time": 0.368459625,
+   "prompt_tokens": 374,
+   "prompt_time": 0.018267221,
+   "completion_tokens": 624,
+   "completion_time": 0.694373719,
+   "total_tokens": 998,
+   "total_time": 0.71264094,
+   "completion_tokens_details": {
+    "reasoning_tokens": 533
+   }
+  }
+ },
+ "73": {
+  "age": 3,
+  "sex": "female",
+  "conditions": [
+   "neonatal hyperbilirubinemia",
+   "premature infant",
+   "neonatal jaundice",
+   "neonatal liver dysfunction",
+   "phototherapy requirement",
+   "elevated GGT"
+  ],
+  "query": "neonatal hyperbilirubinemia in premature infant requiring phototherapy",
+  "_seconds": 1.1735098000062862,
+  "_usage": {
+   "queue_time": 0.36979525,
+   "prompt_tokens": 447,
+   "prompt_time": 0.026261066,
+   "completion_tokens": 394,
+   "completion_time": 0.458512974,
+   "total_tokens": 841,
+   "total_time": 0.48477404,
+   "completion_tokens_details": {
+    "reasoning_tokens": 321
+   }
+  }
+ },
+ "74": {
+  "age": 53,
+  "sex": "male",
+  "conditions": [
+   "Paget's disease of bone",
+   "jaw involvement",
+   "bone pain",
+   "elevated alkaline phosphatase",
+   "increased urinary pyridinoline",
+   "radiographic bone uptake"
+  ],
+  "query": "Paget's disease of bone with jaw involvement and bone pain",
+  "_seconds": 1.4935238000034587,
+  "_usage": {
+   "queue_time": 0.37880079,
+   "prompt_tokens": 365,
+   "prompt_time": 0.346968842,
+   "completion_tokens": 409,
+   "completion_time": 0.440625795,
+   "total_tokens": 774,
+   "total_time": 0.787594637,
+   "completion_tokens_details": {
+    "reasoning_tokens": 340
+   }
+  }
+ },
+ "75": {
+  "age": 55,
+  "sex": "male",
+  "conditions": [
+   "Parkinson's disease",
+   "hypertension",
+   "hypercholesterolemia"
+  ],
+  "query": "Parkinson's disease with hypertension and hypercholesterolemia",
+  "_seconds": 1.1051347000029637,
+  "_usage": {
+   "queue_time": 0.292776501,
+   "prompt_tokens": 350,
+   "prompt_time": 0.019779445,
+   "completion_tokens": 442,
+   "completion_time": 0.460920972,
+   "total_tokens": 792,
+   "total_time": 0.480700417,
+   "completion_tokens_details": {
+    "reasoning_tokens": 392
+   }
+  }
+ }
+}

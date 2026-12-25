@@ -1,0 +1,8 @@
+{
+ "pipeline": "llm:rrf(bm25+dense_crit@0.0)+filter+rerank=medcpt(llm)",
+ "judged_in_top10": 649,
+ "unjudged_in_top10": 101,
+ "excluded": 187,
+ "eligible": 328,
+ "not relevant": 134
+}
