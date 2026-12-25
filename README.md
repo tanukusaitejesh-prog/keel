@@ -2,7 +2,7 @@
 
 **A durable runtime for AI agents.** Define tools and agents in TypeScript; Keel runs them on PostgreSQL so that a worker can be killed at any moment and another one picks the run up without repeating a model call or a side effect. Agents can delegate to sub-agents in parallel, pause for human approval, share a rate limit across every worker, and be forked at any turn to replay them on a different model.
 
-**Stack:** TypeScript, Node.js, PostgreSQL, Fastify, React, Vite, Zod, OpenAI-compatible APIs (Groq) and the Claude API, Vitest, GitHub Actions.
+**Stack:** TypeScript, Node.js, PostgreSQL, NestJS (Fastify adapter), React, Vite, Zod, OpenAI-compatible APIs (Groq) and the Claude API, Vitest, GitHub Actions.
 
 ```ts
 const runSql = defineTool({
@@ -36,12 +36,14 @@ agentTool({ name: "delegate_research", agent: "wiki_researcher", description: ".
 ## Architecture
 
 ```
- React dashboard ──REST──► Fastify API ──► PostgreSQL ◄──── worker processes (any number)
+ React dashboard ──REST──► NestJS API ──► PostgreSQL ◄──── worker processes (any number)
    live trace, approvals,       │          runs        (queue, leases, budgets, parent/child)
    fork, cancel                 │          steps       (append-only event log per run)
         ▲                       │          approvals, external_calls, outbox, rate_buckets
         └──── Server-Sent Events ◄── LISTEN/NOTIFY
 ```
+
+The HTTP API is a NestJS module (`server/src/http`) on the Fastify adapter: controllers for runs, approvals, forks, lessons and stats, a service that owns the dashboard's SQL, Zod validation pipes, and an exception filter that keeps the `{ error }` response shape. The runtime in `server/src/core` knows nothing about HTTP, and the database pool and agent registry are injected, so tests and evals use the same module as production.
 
 A worker claims a run (`FOR UPDATE SKIP LOCKED`, with a lease renewed by a heartbeat), rebuilds the conversation from the run's step log, and takes exactly one step: a model turn or one tool call. Each step commits in a single transaction together with its effects, so the log is always a faithful record of what happened.
 
@@ -91,7 +93,7 @@ The evals were worth more for the bugs they surfaced than for the scores:
 
 ### Durability
 
-- **Test suite (38 tests, Vitest, real Postgres):** single-agent and multi-agent flows, approvals, all four tool effects, budgets, rate limiting, 429 handling, retries, cancellation, forking, fencing. The **crash sweep** runs a multi-agent workflow once to count its fault points (over 40), then crashes the worker at each one in turn and requires the final runs, logs and side effects to be identical to the clean run every time.
+- **Test suite (40 tests, Vitest, real Postgres):** single-agent and multi-agent flows, the HTTP API and its live event stream, approvals, all four tool effects, budgets, rate limiting, 429 handling, retries, cancellation, forking, fencing. The **crash sweep** runs a multi-agent workflow once to count its fault points (over 40), then crashes the worker at each one in turn and requires the final runs, logs and side effects to be identical to the clean run every time.
 - **A lost wake-up race, caught by CI.** The first GitHub Actions run failed: a parent agent slept forever although all its sub-agents had finished. A child's "finished" transaction had tried to wake the parent while the parent was still running (a no-op), and the parent, at the same moment, read the child's not-yet-committed status and went to sleep. It never reproduced on the development machine, so a deterministic test now freezes both transactions at exactly that point; it fails without the fix (the child locks the parent's row before changing its own status) and passes with it.
 - **Chaos test with real processes** (`npm run chaos -w server`): worker processes are SIGKILLed every 500 ms while they run 100 top-level runs (half of them fanning out to 3 sub-agents). Two recorded runs:
 
